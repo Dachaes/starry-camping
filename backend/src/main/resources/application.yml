@@ -9,3 +9,17 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+
+kma:
+  api:
+    auth-key: q3pltb15RFC6ZbW9eURQ5w
+    base-url: https://apihub.kma.go.kr/api/typ01/cgi-bin/url
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /api-docs
+
+server:
+  port: 8080
