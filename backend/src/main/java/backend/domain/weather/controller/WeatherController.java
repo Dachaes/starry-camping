@@ -33,7 +33,17 @@ public class WeatherController {
 
             **SKY 코드:** 1=맑음, 3=구름많음, 4=흐림
 
-            **PTY 코드:** 0=없음, 1=비, 2=비/눈, 3=눈, 4=소나기
+            **precipTypeCode 코드:** 0=없음, 1=비, 2=비/눈, 3=눈, 4=소나기
+            
+            **time**: 예보 시각
+            
+            **temperatureCelsius**: 기온
+            
+            **precipProbability**: 강수확률 (%). 낮을수록 좋음. 50% 이상이면 별보기 어려움
+            
+            **humidity**: 상대습도 (%). 낮을수록 대기 투명도가 높아 별보기 좋음. 70% 이상이면 주의
+            
+            **windSpeedMs**: 풍속 (m/s). 적당한 바람은 미세먼지를 날려 별보기에 유리할 수 있음
             """
     )
     public ApiResponse<List<HourlyWeatherDto>> getHourlyWeather(

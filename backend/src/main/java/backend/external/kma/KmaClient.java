@@ -1,11 +1,16 @@
 package backend.external.kma;
 
 import backend.external.kma.dto.GridPointForecast;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -21,11 +26,19 @@ public class KmaClient {
 
     private final RestClient restClient;
     private final KmaProperties properties;
+    private final StringRedisTemplate redisTemplate;
+
+    @Value("${weather.cache.ttl-minutes:60}")
+    private long ttlMinutes;
+
+    private static final ObjectMapper CACHE_MAPPER = new ObjectMapper();
+    private static final TypeReference<List<GridPointForecast>> FORECAST_LIST_TYPE = new TypeReference<>() {};
+    private static final String CACHE_KEY_PREFIX = "weatherGrid::";
 
     // 시간별 날씨 표시용 (화면 1, 3)
     public static final String[] HOURLY_VARS = {"TMP", "SKY", "PTY", "POP", "REH", "WSD"};
     // 별보기 기상 요소용 (화면 4)
-    public static final String[] STAR_VARS   = {"SKY", "PTY", "POP", "REH", "WSD"};
+    public static final String[] STAR_VARS   = {"TMP", "SKY", "PTY", "POP", "REH", "WSD"};
 
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final DateTimeFormatter DATE_FMT     = DateTimeFormatter.ofPattern("yyyyMMdd");
@@ -37,6 +50,38 @@ public class KmaClient {
 
     // Java 25 가상 스레드 — I/O 바운드 병렬 HTTP 호출에 최적
     private static final Executor VIRTUAL = Executors.newVirtualThreadPerTaskExecutor();
+
+    /**
+     * 날씨·별보기 두 엔드포인트가 공유하는 캐시 진입점.
+     * StringRedisTemplate으로 직접 캐싱 (GenericJackson2JsonRedisSerializer의
+     * List 타입 역직렬화 문제를 우회: plain JSON 문자열 저장 + TypeReference 역직렬화)
+     */
+    public List<GridPointForecast> getWeatherGrid(int nx, int ny) {
+        String key = CACHE_KEY_PREFIX + nx + "_" + ny;
+
+        try {
+            String cached = redisTemplate.opsForValue().get(key);
+            if (cached != null) {
+                return CACHE_MAPPER.readValue(cached, FORECAST_LIST_TYPE);
+            }
+        } catch (Exception e) {
+            log.warn("날씨 캐시 조회 실패 [key={}], API 재호출: {}", key, e.getMessage());
+        }
+
+        List<GridPointForecast> result = getShortForecast(nx, ny, HOURLY_VARS, 24);
+
+        try {
+            redisTemplate.opsForValue().set(
+                key,
+                CACHE_MAPPER.writeValueAsString(result),
+                Duration.ofMinutes(ttlMinutes)
+            );
+        } catch (Exception e) {
+            log.warn("날씨 캐시 저장 실패 [key={}]: {}", key, e.getMessage());
+        }
+
+        return result;
+    }
 
     /**
      * 단기예보 격자 자료에서 (nx, ny) 지점의 예보값을 병렬로 가져옴

@@ -9,11 +9,32 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100     # 캠핑장 동기화 시 100건 단위 배치 INSERT/UPDATE
+        order_inserts: true
+        order_updates: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+weather:
+  cache:
+    ttl-minutes: 60      # 기상청 단기예보 1시간 주기에 맞춤
+    grid-round: 3        # nx/ny를 3 단위로 반올림 → 약 15km 묶음으로 캐시 히트율 증가
 
 kma:
   api:
     auth-key: q3pltb15RFC6ZbW9eURQ5w
     base-url: https://apihub.kma.go.kr/api/typ01/cgi-bin/url
+
+gocamping:
+  api:
+    service-key: b4e2071a2525374b525ce4a4c9b94820683fa3fc03efe9c28ac6328b1f92ada5
+    base-url: https://apis.data.go.kr/B551011/GoCamping
 
 springdoc:
   swagger-ui:
