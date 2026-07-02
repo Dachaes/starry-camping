@@ -34,7 +34,7 @@ public class KasiMoonAgeClient {
             .queryParam("solMonth",   String.format("%02d", month))
             .queryParam("numOfRows",  40)
             .queryParam("pageNo",     1)
-            .build(true).toUri();
+            .encode().build().toUri();
 
         byte[] bytes = restClient.get().uri(uri).retrieve().body(byte[].class);
         if (bytes == null) throw new RuntimeException("KASI 월령 API 빈 응답 [" + year + "-" + month + "]");

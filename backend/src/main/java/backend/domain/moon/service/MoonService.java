@@ -3,6 +3,7 @@ package backend.domain.moon.service;
 import backend.domain.moon.dto.*;
 import backend.domain.moon.entity.MoonPhase;
 import backend.domain.moon.repository.MoonPhaseRepository;
+import backend.external.kasi.KasiLocationMapper;
 import backend.external.kasi.KasiMoonAgeClient;
 import backend.external.kasi.KasiRiseSetClient;
 import backend.external.kasi.dto.RiseSetItem;
@@ -40,7 +41,8 @@ public class MoonService {
      * - nextFullMoon: 다음 보름달
      * - calendar: 요청 기간(start~end) 일별 달 정보
      */
-    public MoonCalendarResponseDto getCalendar(LocalDate start, LocalDate end, String location) {
+    public MoonCalendarResponseDto getCalendar(LocalDate start, LocalDate end, double lat, double lng) {
+        String location = KasiLocationMapper.nearest(lat, lng);
         // 1) 필요한 날짜 범위 (start-1 ~ end+1 : 관련 달지는 시각 계산용)
         LocalDate fetchStart = start.minusDays(1);
         LocalDate fetchEnd   = end.plusDays(1);

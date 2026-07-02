@@ -33,7 +33,8 @@ public class KasiRiseSetClient {
             .queryParam("serviceKey", properties.serviceKey())
             .queryParam("locdate",    date.format(DATE_FMT))
             .queryParam("location",   location)
-            .build(true).toUri();
+            .encode()
+            .build().toUri();
 
         byte[] bytes = restClient.get().uri(uri).retrieve().body(byte[].class);
         if (bytes == null) throw new RuntimeException("KASI 출몰시각 API 빈 응답 [" + date + "]");

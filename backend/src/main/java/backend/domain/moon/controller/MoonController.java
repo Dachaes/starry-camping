@@ -20,19 +20,23 @@ public class MoonController {
 
     @Operation(summary = "달 달력 조회",
         description = "지정 기간의 달 위상·출몰시각 정보를 반환합니다. " +
-                      "location은 KASI 지역명(예: 서울).")
+                      "start/end 미입력 시 오늘부터 7일.")
     @GetMapping
     public MoonCalendarResponseDto getCalendar(
-        @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().toString()}")
+        @RequestParam double lat,
+        @RequestParam double lng,
+
+        @RequestParam(required = false)
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
 
-        @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().plusDays(6).toString()}")
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
-
-        @RequestParam(defaultValue = "서울") String location
+        @RequestParam(required = false)
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end
     ) {
-        if (end.isBefore(start)) end = start.plusDays(6);
+        if (start == null) start = LocalDate.now();
+        if (end   == null) end   = start.plusDays(6);
+        if (end.isBefore(start))        end = start.plusDays(6);
         if (end.isAfter(start.plusDays(30))) end = start.plusDays(30);
-        return moonService.getCalendar(start, end, location);
+
+        return moonService.getCalendar(start, end, lat, lng);
     }
 }
