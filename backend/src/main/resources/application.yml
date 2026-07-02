@@ -12,7 +12,7 @@ spring:
     properties:
       hibernate:
         jdbc:
-          batch_size: 100     # 캠핑장 동기화 시 100건 단위 배치 INSERT/UPDATE
+          batch_size: 100
         order_inserts: true
         order_updates: true
 
@@ -23,8 +23,12 @@ spring:
 
 weather:
   cache:
-    ttl-minutes: 60      # 기상청 단기예보 1시간 주기에 맞춤
-    grid-round: 3        # nx/ny를 3 단위로 반올림 → 약 15km 묶음으로 캐시 히트율 증가
+    ttl-minutes: 60
+    grid-round: 3       # 기상청 nx/ny를 3단위 반올림 → 별보기 기상요소 캐시용
+
+airquality:
+  cache:
+    ttl-minutes: 30
 
 kma:
   api:
