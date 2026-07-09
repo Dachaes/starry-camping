@@ -1,6 +1,6 @@
 import { Providers } from "@/app/providers";
-import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
 
 import type { Metadata } from "next";
 import "./globals.css";
