@@ -18,7 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/weather")
-@Tag(name = "날씨 API", description = "Open-Meteo 기반 현재/시간별 날씨 · 기상청 별보기 기상요소")
+@Tag(name = "날씨 API", description = "기상청 단기예보 기반 현재/시간별 날씨 · 별보기 기상요소 (대기질은 Open-Meteo)")
 @RequiredArgsConstructor
 public class WeatherController {
 
@@ -28,10 +28,11 @@ public class WeatherController {
     @Operation(
         summary = "현재 날씨 + 미세먼지",
         description = """
-            Open-Meteo 기반 현재 기온·체감·날씨 설명·풍향·풍속·습도·강수량 +
-            미세먼지 PM10/PM2.5 수치·등급을 한 번에 반환합니다.
+            기상청 단기예보(격자) 기반 현재 기온·체감·날씨 설명·풍향·풍속·습도 +
+            Open-Meteo 미세먼지 PM10/PM2.5 수치·등급을 한 번에 반환합니다.
 
-            날씨 API와 대기질 API를 병렬로 호출하여 응답 시간을 최소화합니다.
+            기상청 격자 API와 Open-Meteo 대기질 API를 병렬로 호출하여 응답 시간을 최소화합니다.
+            강수량(mm)은 기상청 격자 API 미제공으로 null 반환됩니다.
             """
     )
     public ApiResponse<CurrentWeatherDto> getCurrentWeather(
@@ -45,14 +46,14 @@ public class WeatherController {
     @Operation(
         summary = "시간별 날씨",
         description = """
-            Open-Meteo 기반 1시간 단위 날씨 예보입니다.
+            기상청 단기예보(격자) 기반 1시간 단위 날씨 예보입니다.
 
-            **WMO 코드 주요값**
-            - 0=맑음, 1=대체로 맑음, 2=구름조금, 3=흐림
-            - 61/63/65=약한/보통/강한 비, 71/73/75=약한/보통/강한 눈
-            - 95=천둥번개
+            **날씨 코드**
+            - PTY(강수형태) 우선: 10=비, 20=비/눈, 30=눈, 40=소나기
+            - PTY 없을 때 SKY(하늘상태): 1=맑음, 3=구름많음, 4=흐림
 
-            `days` 파라미터로 1~7일치 선택 가능 (기본값 3일 = 72시간).
+            `days` 파라미터로 1~3일치 선택 가능 (기본값 3일 = 72시간).
+            기상청 단기예보 특성상 65시간 이후 슬롯은 결측 가능.
             """
     )
     public ApiResponse<List<HourlyWeatherDto>> getHourlyWeather(

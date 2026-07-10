@@ -7,10 +7,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/api/v1/light-pollution")
@@ -47,5 +49,22 @@ public class LightPollutionController {
         @Parameter(description = "경도", example = "126.9780") @RequestParam double lng
     ) {
         return ApiResponse.ok(lightPollutionService.getByLatLng(lat, lng));
+    }
+
+    @GetMapping(value = "/tile/{z}/{x}/{y}", produces = MediaType.IMAGE_PNG_VALUE)
+    @Operation(
+        summary = "빛공해 타일 PNG",
+        description = "OSMDroid/Leaflet 오버레이용 256×256 PNG 타일. Bortle 등급을 IDW 보간 후 색상화."
+    )
+    public ResponseEntity<byte[]> getTile(
+        @PathVariable int z,
+        @PathVariable int x,
+        @PathVariable int y
+    ) throws IOException {
+        byte[] png = lightPollutionService.generateTile(z, x, y);
+        return ResponseEntity.ok()
+            .contentType(MediaType.IMAGE_PNG)
+            .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+            .body(png);
     }
 }

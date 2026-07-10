@@ -6,7 +6,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "캠핑장 목록 항목. 지도 마커·카드 표시에 필요한 핵심 정보만 포함합니다.")
 public record CampingListDto(
 
-    @Schema(description = "고캠핑 API 고유 ID. 상세 조회 시 이 값을 contentId로 사용", example = "100")
+    @Schema(description = "DB 기본키. 상세 조회 시 이 값을 id로 사용", example = "8")
+    Long id,
+
+    @Schema(description = "고캠핑 API 고유 ID", example = "100082")
     String contentId,
 
     @Schema(description = "캠핑장명", example = "연인산 계곡 캠핑장")
@@ -51,7 +54,7 @@ public record CampingListDto(
 ) {
     public static CampingListDto from(Camping c) {
         return new CampingListDto(
-            c.getContentId(), c.getName(), c.getLineIntro(),
+            c.getId(), c.getContentId(), c.getName(), c.getLineIntro(),
             c.getDoNm(), c.getSigunguNm(), c.getAddr1(),
             c.getMapX(), c.getMapY(),
             c.getIndutyList(), c.getFacilityDivNm(), c.getSbrsCl(),

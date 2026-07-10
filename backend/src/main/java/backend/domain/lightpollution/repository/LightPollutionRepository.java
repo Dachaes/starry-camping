@@ -27,4 +27,17 @@ public interface LightPollutionRepository extends JpaRepository<LightPollution, 
         @Param("range") int range,
         Pageable pageable
     );
+
+    // 타일 생성용: 위경도 범위 내 모든 포인트 조회
+    @Query("""
+        SELECT l FROM LightPollution l
+        WHERE l.latitude  BETWEEN :latMin AND :latMax
+          AND l.longitude BETWEEN :lngMin AND :lngMax
+        """)
+    List<LightPollution> findByLatLngBounds(
+        @Param("latMin") double latMin,
+        @Param("latMax") double latMax,
+        @Param("lngMin") double lngMin,
+        @Param("lngMax") double lngMax
+    );
 }

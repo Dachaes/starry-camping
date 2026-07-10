@@ -37,15 +37,15 @@ public class CampingController {
         return ApiResponse.ok(campingService.list(doNm, sigunguNm, page, size));
     }
 
-    @GetMapping("/{contentId}")
+    @GetMapping("/{id}")
     @Operation(
         summary = "캠핑장 상세 조회",
-        description = "contentId로 캠핑장의 전체 정보와 이미지 목록을 반환합니다. 별보기 지수 화면(화면3)에서 사용합니다."
+        description = "DB id로 캠핑장의 전체 정보와 이미지 목록을 반환합니다. 별보기 지수 화면(화면3)에서 사용합니다."
     )
     public ApiResponse<CampingDetailDto> detail(
-        @Parameter(description = "고캠핑 API contentId", example = "100") @PathVariable String contentId
+        @Parameter(description = "DB 기본키 id", example = "8") @PathVariable Long id
     ) {
-        return ApiResponse.ok(campingService.detail(contentId));
+        return ApiResponse.ok(campingService.detail(id));
     }
 
     @GetMapping("/search")

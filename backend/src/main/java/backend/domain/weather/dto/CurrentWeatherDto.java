@@ -2,16 +2,16 @@ package backend.domain.weather.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "현재 날씨 + 현재 미세먼지 (Open-Meteo)")
+@Schema(description = "현재 날씨 + 현재 미세먼지 (기상청 단기예보 + Open-Meteo 대기질)")
 public record CurrentWeatherDto(
 
     @Schema(description = "기온 (°C)", example = "25.3")
     Double temperature,
 
-    @Schema(description = "체감온도 (°C)", example = "26.1")
+    @Schema(description = "체감온도 (°C, BOM 공식 계산)", example = "26.1")
     Double feelsLike,
 
-    @Schema(description = "WMO 날씨 코드", example = "3")
+    @Schema(description = "날씨 코드 (PTY>0: PTY×10, PTY=0: SKY값)", example = "4")
     Integer weatherCode,
 
     @Schema(description = "날씨 설명", example = "흐림")
@@ -20,7 +20,7 @@ public record CurrentWeatherDto(
     @Schema(description = "상대습도 (%)", example = "65")
     Integer humidity,
 
-    @Schema(description = "강수량 (mm)", example = "0.0")
+    @Schema(description = "강수량 (mm, 기상청 격자 API 미제공으로 null)", example = "null")
     Double precipitation,
 
     @Schema(description = "풍속 (m/s)", example = "3.2")

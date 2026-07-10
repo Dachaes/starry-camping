@@ -32,8 +32,15 @@ public interface CampingRepository extends JpaRepository<Camping, Long> {
     );
 
     // 상세 조회: images FETCH JOIN (N+1 방지)
+    @Query("SELECT c FROM Camping c LEFT JOIN FETCH c.images WHERE c.id = :id")
+    Optional<Camping> findByIdWithImages(@Param("id") Long id);
+
     @Query("SELECT c FROM Camping c LEFT JOIN FETCH c.images WHERE c.contentId = :contentId")
     Optional<Camping> findByContentIdWithImages(@Param("contentId") String contentId);
+
+    // 별보기 지수 랭킹용: 좌표가 있는 전체 캠핑장
+    @Query("SELECT c FROM Camping c WHERE c.mapX IS NOT NULL AND c.mapY IS NOT NULL")
+    List<Camping> findAllWithLocation();
 
     // 동기화 upsert용: contentId ↔ DB id 매핑 (전체 로우 로딩 없이 경량 조회)
     @Query("SELECT c.contentId AS contentId, c.id AS id FROM Camping c")
