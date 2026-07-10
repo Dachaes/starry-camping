@@ -54,7 +54,7 @@ public class KmaClient {
     private static final Executor VIRTUAL = Executors.newVirtualThreadPerTaskExecutor();
 
     // KMA 동시 요청 제한 (전국 캐시 워밍 시 과도한 동시 요청 방지)
-    private static final Semaphore CONCURRENCY = new Semaphore(8);
+    private static final Semaphore CONCURRENCY = new Semaphore(20);
 
     // 별보기 지수 전용 변수 (SKY·PTY·REH만 — 3요청/격자로 최소화)
     public static final String[] STAR_INDEX_VARS = {"SKY", "PTY", "REH"};
@@ -130,7 +130,7 @@ public class KmaClient {
             .toList();
 
         try {
-            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).get(30, TimeUnit.SECONDS);
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).get(120, TimeUnit.SECONDS);
         } catch (Exception e) {
             log.error("KMA 병렬 요청 타임아웃: {}", e.getMessage());
         }
