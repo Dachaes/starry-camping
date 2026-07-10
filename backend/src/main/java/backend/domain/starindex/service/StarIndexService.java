@@ -116,13 +116,12 @@ public class StarIndexService {
         for (Cand cd : top200) {
             kmaGridCoords.putIfAbsent(cd.kmaKey(), new double[]{cd.lat(), cd.lng()});
         }
-        List<CompletableFuture<Void>> kmaFutures = kmaGridCoords.values().stream()
-            .map(coords -> CompletableFuture.runAsync(() -> {
-                try { weatherService.getCachedStarFactors(coords[0], coords[1]); }
-                catch (Exception e) { log.warn("[StarIndex] KMA 캐시 워밍 실패: {}", e.getMessage()); }
-            }))
-            .toList();
-        CompletableFuture.allOf(kmaFutures.toArray(CompletableFuture[]::new)).join();
+        // rawGrid 캐시가 (var, tmfc, tmef) 기준으로 공유되므로 순차 실행으로도 충분
+        // 첫 격자에서 SKY/PTY/REH 3개 API 호출 후 캐시, 이후 격자는 캐시 히트
+        for (double[] coords : kmaGridCoords.values()) {
+            try { weatherService.getCachedStarFactors(coords[0], coords[1]); }
+            catch (Exception e) { log.warn("[StarIndex] KMA 캐시 워밍 실패: {}", e.getMessage()); }
+        }
 
         // Open-Meteo 대기질: 유니크 0.5° 격자만 갱신
         Map<String, double[]> airGridMap = new LinkedHashMap<>();
