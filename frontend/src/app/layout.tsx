@@ -1,4 +1,6 @@
 import { Providers } from "@/app/providers";
+import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
 
 import type { Metadata } from "next";
 import "./globals.css";
@@ -16,7 +18,11 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <Header />
+          <main className="app-main">{children}</main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );
