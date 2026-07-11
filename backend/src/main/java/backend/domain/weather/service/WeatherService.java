@@ -8,7 +8,6 @@ import backend.domain.weather.dto.StarWeatherFactorDto;
 import backend.external.kma.KmaClient;
 import backend.external.kma.dto.GridPointForecast;
 import backend.external.openmeteo.OpenMeteoClient;
-import backend.external.openmeteo.WmoWeatherCode;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,11 +42,14 @@ public class WeatherService {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
+    private static final TypeReference<List<StarWeatherFactorDto>> STAR_LIST_TYPE = new TypeReference<>() {};
+    private static final TypeReference<List<HourlyWeatherDto>> HOURLY_LIST_TYPE = new TypeReference<>() {};
 
-    // ── 현재 날씨 (Open-Meteo, 날씨 + 대기질 병렬) ───────────────────────────
+    // ── 현재 날씨 (KMA 격자 + Open-Meteo 대기질만 병렬) ────────────────────────
 
     public CurrentWeatherDto getCurrentWeather(double lat, double lng) {
-        String key = "openMeteo::current::" + roundKey(lat) + "_" + roundKey(lng);
+        int[] grid = roundedGrid(lat, lng);
+        String key = "kma::current::" + grid[0] + "_" + grid[1];
 
         try {
             String cached = redisTemplate.opsForValue().get(key);
@@ -58,22 +60,29 @@ public class WeatherService {
             log.warn("현재 날씨 캐시 조회 실패: {}", e.getMessage());
         }
 
-        // 병렬 API 호출 (Python ThreadPoolExecutor 대응)
-        CompletableFuture<JsonNode> wf = CompletableFuture.supplyAsync(
-            () -> openMeteoClient.fetchWeather(lat, lng, 1));
+        // 병렬: KMA 날씨 (첫 번째 시간 슬롯) + Open-Meteo 대기질
+        CompletableFuture<List<GridPointForecast>> wf = CompletableFuture.supplyAsync(
+            () -> kmaClient.getWeatherGrid(grid[0], grid[1]));
         CompletableFuture<JsonNode> af = CompletableFuture.supplyAsync(
             () -> openMeteoClient.fetchAirQuality(lat, lng, 1));
 
-        JsonNode weather = wf.join();
-        JsonNode air     = af.join();
+        List<GridPointForecast> forecasts = wf.join();
+        JsonNode air = af.join();
 
-        JsonNode current    = weather.path("current");
+        // 첫 번째 슬롯 = 현재 시각 기준 +1h 예보 (KMA 단기예보 최소 단위)
+        GridPointForecast current = forecasts.isEmpty() ? null : forecasts.get(0);
+
+        double tmp = current != null ? current.doubleValue("TMP", 0.0) : 0.0;
+        int    sky = current != null ? current.intValue("SKY", 1)      : 1;
+        int    pty = current != null ? current.intValue("PTY", 0)      : 0;
+        int    reh = current != null ? current.intValue("REH", 50)     : 50;
+        double wsd = current != null ? current.doubleValue("WSD", 0.0) : 0.0;
+        double vec = current != null ? current.doubleValue("VEC", 0.0) : 0.0;
+
         JsonNode airCurrent = air.path("current");
-
         Double pm10 = nodeDouble(airCurrent, "pm10");
         Double pm25 = nodeDouble(airCurrent, "pm2_5");
 
-        // current 값이 없으면 hourly에서 현재 시각에 가장 가까운 값으로 대체
         if (pm10 == null || pm25 == null) {
             JsonNode airHourly = air.path("hourly");
             int idx = nearestHourlyIndex(airHourly.path("time"));
@@ -81,16 +90,15 @@ public class WeatherService {
             if (pm25 == null) pm25 = nodeDouble(airHourly.path("pm2_5"), idx);
         }
 
-        Integer code = nodeInt(current, "weather_code");
         CurrentWeatherDto dto = new CurrentWeatherDto(
-            nodeDouble(current, "temperature_2m"),
-            nodeDouble(current, "apparent_temperature"),
-            code,
-            WmoWeatherCode.toKorean(code),
-            nodeInt(current, "relative_humidity_2m"),
-            nodeDouble(current, "precipitation"),
-            nodeDouble(current, "wind_speed_10m"),
-            WmoWeatherCode.toWindDirection(nodeDouble(current, "wind_direction_10m")),
+            tmp,
+            calcApparentTemp(tmp, reh, wsd),
+            kmaToWeatherCode(sky, pty),
+            kmaToWeatherDesc(sky, pty),
+            reh,
+            null,                        // KMA 격자 API는 현재 강수량(mm) 미제공
+            wsd,
+            vecToWindDirection(vec),
             pm10, pm25,
             AirQualityDto.pm10Grade(pm10),
             AirQualityDto.pm25Grade(pm25)
@@ -106,45 +114,46 @@ public class WeatherService {
         return dto;
     }
 
-    // ── 시간별 날씨 (Open-Meteo) ──────────────────────────────────────────────
+    // ── 시간별 날씨 (KMA 단기예보 격자) ──────────────────────────────────────
 
     public List<HourlyWeatherDto> getHourlyForecast(double lat, double lng, int days) {
-        String key = "openMeteo::hourly::" + days + "::" + roundKey(lat) + "_" + roundKey(lng);
+        int numHours = Math.min(days * 24, 72); // KMA 단기예보 최대 ~65시간
+        int[] grid = roundedGrid(lat, lng);
+        String key = "kma::hourly::" + numHours + "::" + grid[0] + "_" + grid[1];
 
         try {
             String cached = redisTemplate.opsForValue().get(key);
             if (cached != null) {
-                return MAPPER.readValue(cached, new TypeReference<>() {});
+                return MAPPER.readValue(cached, HOURLY_LIST_TYPE);
             }
         } catch (Exception e) {
             log.warn("시간별 날씨 캐시 조회 실패: {}", e.getMessage());
         }
 
-        JsonNode data   = openMeteoClient.fetchWeather(lat, lng, days);
-        JsonNode hourly = data.path("hourly");
+        List<GridPointForecast> forecasts = numHours <= 24
+            ? kmaClient.getWeatherGrid(grid[0], grid[1])
+            : kmaClient.getShortForecast(grid[0], grid[1], KmaClient.HOURLY_VARS, numHours);
 
-        JsonNode times      = hourly.path("time");
-        JsonNode temps      = hourly.path("temperature_2m");
-        JsonNode humids     = hourly.path("relative_humidity_2m");
-        JsonNode precipPct  = hourly.path("precipitation_probability");
-        JsonNode precips    = hourly.path("precipitation");
-        JsonNode codes      = hourly.path("weather_code");
-        JsonNode winds      = hourly.path("wind_speed_10m");
-        JsonNode windDirs   = hourly.path("wind_direction_10m");
+        List<HourlyWeatherDto> result = new ArrayList<>(forecasts.size());
+        for (GridPointForecast f : forecasts) {
+            double tmp = f.doubleValue("TMP", 0.0);
+            int    sky = f.intValue("SKY", 1);
+            int    pty = f.intValue("PTY", 0);
+            int    reh = f.intValue("REH", 50);
+            int    pop = f.intValue("POP", 0);
+            double wsd = f.doubleValue("WSD", 0.0);
+            double vec = f.doubleValue("VEC", 0.0);
 
-        List<HourlyWeatherDto> result = new ArrayList<>(times.size());
-        for (int i = 0; i < times.size(); i++) {
-            Integer code = nodeInt(codes, i);
             result.add(new HourlyWeatherDto(
-                times.get(i).asText(),
-                code,
-                WmoWeatherCode.toKorean(code),
-                nodeDouble(temps, i),
-                nodeInt(humids, i),
-                nodeInt(precipPct, i),
-                nodeDouble(precips, i),
-                nodeDouble(winds, i),
-                WmoWeatherCode.toWindDirection(nodeDouble(windDirs, i))
+                toIso8601(f.date(), f.time()),
+                kmaToWeatherCode(sky, pty),
+                kmaToWeatherDesc(sky, pty),
+                tmp,
+                reh,
+                pop,
+                null,                    // KMA 격자 API는 강수량(mm) 미제공
+                wsd,
+                vecToWindDirection(vec)
             ));
         }
 
@@ -164,6 +173,31 @@ public class WeatherService {
         int[] grid = roundedGrid(lat, lng);
         return kmaClient.getWeatherGrid(grid[0], grid[1])
             .stream().limit(12).map(this::toStarDto).toList();
+    }
+
+    /** Redis 1시간 캐시 적용 버전 (별보기 지수 스케줄러에서 사용) */
+    public List<StarWeatherFactorDto> getCachedStarFactors(double lat, double lng) {
+        int[] grid = roundedGrid(lat, lng);
+        String key = "kma::starFactors::" + grid[0] + "_" + grid[1];
+
+        try {
+            String cached = redisTemplate.opsForValue().get(key);
+            if (cached != null) return MAPPER.readValue(cached, STAR_LIST_TYPE);
+        } catch (Exception e) {
+            log.warn("KMA 별보기 캐시 조회 실패: {}", e.getMessage());
+        }
+
+        List<StarWeatherFactorDto> result = kmaClient.getStarCurrentVars(grid[0], grid[1])
+            .stream().map(this::toStarDto).toList();
+
+        try {
+            redisTemplate.opsForValue().set(key, MAPPER.writeValueAsString(result),
+                Duration.ofMinutes(ttlMinutes));
+        } catch (Exception e) {
+            log.warn("KMA 별보기 캐시 저장 실패: {}", e.getMessage());
+        }
+
+        return result;
     }
 
     // ── KMA 변환 ──────────────────────────────────────────────────────────────
@@ -190,7 +224,29 @@ public class WeatherService {
         );
     }
 
-    private String skyDesc(int code) {
+    // ── KMA SKY/PTY → 날씨 코드·설명 ────────────────────────────────────────
+
+    /**
+     * PTY(강수형태) 우선, 없으면 SKY(하늘상태) 기반 합성 코드 반환.
+     * PTY: 1=비→10, 2=비/눈→20, 3=눈→30, 4=소나기→40
+     * SKY: 1=맑음→1, 3=구름많음→3, 4=흐림→4
+     */
+    private static int kmaToWeatherCode(int sky, int pty) {
+        return pty > 0 ? pty * 10 : sky;
+    }
+
+    private static String kmaToWeatherDesc(int sky, int pty) {
+        if (pty > 0) return switch (pty) {
+            case 1 -> "비";
+            case 2 -> "비/눈";
+            case 3 -> "눈";
+            case 4 -> "소나기";
+            default -> "강수";
+        };
+        return skyDesc(sky);
+    }
+
+    private static String skyDesc(int code) {
         return switch (code) {
             case 1 -> "맑음";
             case 3 -> "구름많음";
@@ -199,7 +255,7 @@ public class WeatherService {
         };
     }
 
-    private String ptyDesc(int code) {
+    private static String ptyDesc(int code) {
         return switch (code) {
             case 0 -> "없음";
             case 1 -> "비";
@@ -210,7 +266,39 @@ public class WeatherService {
         };
     }
 
-    // ── JSON 헬퍼 ─────────────────────────────────────────────────────────────
+    // ── 체감온도·풍향 계산 ────────────────────────────────────────────────────
+
+    /**
+     * 체감온도 계산 (Australian BOM 공식 응용).
+     * AT = T + 0.33×e − 0.70×ws − 4.00
+     * e (수증기압, hPa) = (REH/100) × 6.105 × exp(17.27×T / (237.7+T))
+     */
+    private static double calcApparentTemp(double tmp, int reh, double wsd) {
+        double e = (reh / 100.0) * 6.105 * Math.exp(17.27 * tmp / (237.7 + tmp));
+        double at = tmp + 0.33 * e - 0.70 * wsd - 4.00;
+        return Math.round(at * 10) / 10.0;
+    }
+
+    /**
+     * KMA VEC(풍향, 0~360°) → 8방향 한국어 표현.
+     * 0/360 = 북, 90 = 동, 180 = 남, 270 = 서
+     */
+    private static String vecToWindDirection(double vec) {
+        if (Double.isNaN(vec)) return "알수없음";
+        String[] dirs = {"북", "북동", "동", "남동", "남", "남서", "서", "북서"};
+        int idx = (int) Math.round(vec / 45.0) % 8;
+        return dirs[idx] + "풍";
+    }
+
+    // ── 날짜 포맷 변환 ────────────────────────────────────────────────────────
+
+    /** "yyyyMMdd" + "HHmm" → "yyyy-MM-ddTHH:mm" */
+    private static String toIso8601(String date, String time) {
+        return date.substring(0, 4) + "-" + date.substring(4, 6) + "-" + date.substring(6, 8)
+            + "T" + time.substring(0, 2) + ":" + time.substring(2, 4);
+    }
+
+    // ── JSON 헬퍼 (Open-Meteo 대기질 파싱용) ─────────────────────────────────
 
     private static Double nodeDouble(JsonNode node, String field) {
         JsonNode v = node.get(field);
@@ -221,17 +309,6 @@ public class WeatherService {
         if (!arrayNode.isArray() || index >= arrayNode.size()) return null;
         JsonNode v = arrayNode.get(index);
         return (v != null && !v.isNull()) ? v.doubleValue() : null;
-    }
-
-    private static Integer nodeInt(JsonNode node, String field) {
-        JsonNode v = node.get(field);
-        return (v != null && !v.isNull()) ? v.intValue() : null;
-    }
-
-    private static Integer nodeInt(JsonNode arrayNode, int index) {
-        if (!arrayNode.isArray() || index >= arrayNode.size()) return null;
-        JsonNode v = arrayNode.get(index);
-        return (v != null && !v.isNull()) ? v.intValue() : null;
     }
 
     private static int nearestHourlyIndex(JsonNode times) {
@@ -246,9 +323,5 @@ public class WeatherService {
             if (diff < bestDiff) { bestDiff = diff; best = i; }
         }
         return best;
-    }
-
-    private static long roundKey(double v) {
-        return Math.round(v * 10);
     }
 }

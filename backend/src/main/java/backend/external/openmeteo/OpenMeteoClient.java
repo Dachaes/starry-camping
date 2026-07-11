@@ -9,6 +9,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.util.concurrent.Semaphore;
 
 @Slf4j
 @Component
@@ -22,6 +23,9 @@ public class OpenMeteoClient {
     private static final String AIR_API     = "https://air-quality-api.open-meteo.com/v1/air-quality";
     private static final String USER_AGENT  = "starry-camping-weather/1.0";
 
+    // Open-Meteo 무료 티어: 동시 요청 수 제한
+    private static final Semaphore CONCURRENCY = new Semaphore(5);
+
     public JsonNode fetchWeather(double lat, double lng, int days) {
         URI uri = UriComponentsBuilder.fromUriString(WEATHER_API)
             .queryParam("latitude",           lat)
@@ -33,7 +37,7 @@ public class OpenMeteoClient {
             .queryParam("precipitation_unit", "mm")
             .queryParam("current",
                 "temperature_2m,relative_humidity_2m,apparent_temperature," +
-                "precipitation,weather_code,wind_speed_10m,wind_direction_10m")
+                "precipitation,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover")
             .queryParam("hourly",
                 "temperature_2m,relative_humidity_2m,precipitation_probability," +
                 "precipitation,weather_code,wind_speed_10m,wind_direction_10m")
@@ -57,6 +61,12 @@ public class OpenMeteoClient {
 
     private JsonNode call(URI uri, String label) {
         try {
+            CONCURRENCY.acquire();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return MAPPER.createObjectNode();
+        }
+        try {
             String body = restClient.get().uri(uri)
                 .header("User-Agent", USER_AGENT)
                 .retrieve().body(String.class);
@@ -65,6 +75,8 @@ public class OpenMeteoClient {
         } catch (Exception e) {
             log.error("Open-Meteo {} API 호출 실패: {}", label, e.getMessage());
             return MAPPER.createObjectNode();
+        } finally {
+            CONCURRENCY.release();
         }
     }
 }

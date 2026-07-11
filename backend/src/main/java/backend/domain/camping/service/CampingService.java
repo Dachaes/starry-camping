@@ -38,11 +38,11 @@ public class CampingService {
         return result.map(CampingListDto::from);
     }
 
-    /** 캠핑장 상세 조회 (이미지 포함) */
-    public CampingDetailDto detail(String contentId) {
-        return campingRepository.findByContentIdWithImages(contentId)
+    /** 캠핑장 상세 조회 (이미지 포함, DB PK 기준) */
+    public CampingDetailDto detail(Long id) {
+        return campingRepository.findByIdWithImages(id)
             .map(CampingDetailDto::from)
-            .orElseThrow(() -> new IllegalArgumentException("캠핑장을 찾을 수 없습니다: " + contentId));
+            .orElseThrow(() -> new IllegalArgumentException("캠핑장을 찾을 수 없습니다: " + id));
     }
 
     /** 키워드 검색 (캠핑장명 / 주소 / 시군구) */

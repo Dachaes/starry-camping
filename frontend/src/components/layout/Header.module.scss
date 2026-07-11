@@ -79,6 +79,11 @@
   }
 }
 
+.activeMenuLink {
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(130, 174, 255, 0.75);
+}
+
 .searchForm {
   position: relative;
   display: flex;

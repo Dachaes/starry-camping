@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import styles from "./Header.module.scss";
 
@@ -12,6 +15,8 @@ const navigationItems = [
 ];
 
 export default function Header() {
+  const pathname = usePathname();
+
   return (
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="main navigation">
@@ -26,11 +31,23 @@ export default function Header() {
         </Link>
 
         <div className={styles.menu}>
-          {navigationItems.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.menuLink}>
-              {item.label}
-            </Link>
-          ))}
+          {navigationItems.map((item) => {
+            const isActive =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.menuLink} ${
+                  isActive ? styles.activeMenuLink : ""
+                }`}
+                aria-current={isActive ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
 
         <form className={styles.searchForm} action="/search" role="search">

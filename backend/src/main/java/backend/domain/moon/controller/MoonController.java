@@ -27,15 +27,11 @@ public class MoonController {
         @RequestParam double lng,
 
         @RequestParam(required = false)
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
-
-        @RequestParam(required = false)
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end
     ) {
-        if (start == null) start = LocalDate.now();
-        if (end   == null) end   = start.plusDays(6);
-        if (end.isBefore(start))        end = start.plusDays(6);
-        if (end.isAfter(start.plusDays(30))) end = start.plusDays(30);
+        LocalDate start = LocalDate.now();
+        if (end == null || end.isBefore(start))     end = start.plusDays(6);
+        if (end.isAfter(start.plusDays(30)))         end = start.plusDays(30);
 
         return moonService.getCalendar(start, end, lat, lng);
     }

@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/starry_camping
-    username: postgres
-    password: 1234
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/starry_camping
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:1234}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -11,6 +11,7 @@ spring:
     show-sql: true
     properties:
       hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
         jdbc:
           batch_size: 100
         order_inserts: true
@@ -18,7 +19,7 @@ spring:
 
   data:
     redis:
-      host: localhost
+      host: ${REDIS_HOST:localhost}
       port: 6379
 
 weather:
@@ -32,17 +33,22 @@ airquality:
 
 kma:
   api:
-    auth-key: q3pltb15RFC6ZbW9eURQ5w
+    auth-key: ${KMA_API_KEY:q3pltb15RFC6ZbW9eURQ5w}
     base-url: https://apihub.kma.go.kr/api/typ01/cgi-bin/url
 
 gocamping:
   api:
-    service-key: b4e2071a2525374b525ce4a4c9b94820683fa3fc03efe9c28ac6328b1f92ada5
+    service-key: ${GOCAMPING_API_KEY:b4e2071a2525374b525ce4a4c9b94820683fa3fc03efe9c28ac6328b1f92ada5}
     base-url: https://apis.data.go.kr/B551011/GoCamping
+
+wellness:
+  api:
+    service-key: ${WELLNESS_API_KEY:b4e2071a2525374b525ce4a4c9b94820683fa3fc03efe9c28ac6328b1f92ada5}
+    base-url: https://apis.data.go.kr/B551011/WellnessTursmService
 
 kasi:
   api:
-    service-key: b4e2071a2525374b525ce4a4c9b94820683fa3fc03efe9c28ac6328b1f92ada5
+    service-key: ${KASI_API_KEY:b4e2071a2525374b525ce4a4c9b94820683fa3fc03efe9c28ac6328b1f92ada5}
     moon-age-url: http://apis.data.go.kr/B090041/openapi/service/LunPhInfoService/getLunPhInfo
     rise-set-url: http://apis.data.go.kr/B090041/openapi/service/RiseSetInfoService/getAreaRiseSetInfo
 
@@ -52,5 +58,14 @@ springdoc:
   api-docs:
     path: /api-docs
 
+astronomy:
+  cache:
+    ttl-hours: 24
+
 server:
   port: 8080
+  compression:
+    enabled: true
+    mime-types:
+      - application/json
+    min-response-size: 1024
