@@ -1,10 +1,130 @@
 .section {
-    display: flex;
-    flex-direction: column;
-    justify-content: stretch;
-    align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 18px;
 
-    background-color: #091a36;
-    border: 1px solid #324568;
-    border-radius: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px;
+
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+}
+
+.title {
+  margin: 0;
+  color: #f4f7ff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.error {
+  margin: 0;
+  color: #ffb4a8;
+}
+
+.empty {
+  margin: 0;
+  color: rgb(244 247 255 / 72%);
+}
+
+.cardList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.moonCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  min-height: 138px;
+  box-sizing: border-box;
+  padding: 12px 8px;
+
+  background: linear-gradient(180deg, rgb(31 51 91 / 92%), rgb(11 26 55 / 95%));
+  border: 1px solid rgb(111 139 190 / 45%);
+  border-radius: 6px;
+}
+
+.weekday {
+  color: rgb(244 247 255 / 68%);
+  font-size: 13px;
+}
+
+.date {
+  color: #f4f7ff;
+  font-size: 15px;
+}
+
+.moonEmoji {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.illumination {
+  color: #f7c873;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.detailList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.detailCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 76px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+
+  background-color: rgb(7 15 32 / 62%);
+  border: 1px solid rgb(111 139 190 / 34%);
+  border-radius: 6px;
+}
+
+.detailIcon {
+  display: flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  color: #f7c873;
+  font-size: 18px;
+
+  background-color: rgb(247 200 115 / 14%);
+  border: 1px solid rgb(247 200 115 / 35%);
+  border-radius: 6px;
+}
+
+.detailText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.detailLabel {
+  color: rgb(244 247 255 / 62%);
+  font-size: 12px;
+}
+
+.detailValue {
+  color: #f4f7ff;
+  font-size: 17px;
 }

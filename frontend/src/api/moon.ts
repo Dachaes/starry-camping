@@ -39,9 +39,17 @@ export async function getMoonInfo(params: GetMoonParams = {}) {
   const queryParams = {
     lat: params.lat,
     lng: params.lng,
-    start: params.start ?? defaultRange.start,
+    // start: params.start ?? defaultRange.start,
     end: params.end ?? defaultRange.end,
   };
 
-  return apiRequest<MoonPhaseItem[] | { items?: MoonPhaseItem[] }>("/api/v1/moon", undefined, queryParams);
+  const result = await apiRequest<MoonPhaseItem[] | { items?: MoonPhaseItem[] }>(
+    "/api/v1/moon",
+    undefined,
+    queryParams,
+  );
+
+  // console.log("moon.ts getMoonInfo result:", result);
+
+  return result;
 }
