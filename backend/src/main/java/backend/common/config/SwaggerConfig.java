@@ -12,7 +12,7 @@ public class SwaggerConfig {
     public OpenAPI openAPI() {
         return new OpenAPI()
             .info(new Info()
-                .title("별 해는 캠핑 API")
+                .title("별 헤는 캠핑 API")
                 .description("""
                     캠핑장 별보기 지수 서비스 백엔드 API 문서
 
