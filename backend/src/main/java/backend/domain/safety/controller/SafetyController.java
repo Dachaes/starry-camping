@@ -1,8 +1,11 @@
 package backend.domain.safety.controller;
 
 import backend.common.response.ApiResponse;
+import backend.domain.safety.dto.GuideCategory;
 import backend.domain.safety.dto.MedicalFacilityDto;
 import backend.domain.safety.dto.MedicalType;
+import backend.domain.safety.dto.SafetyGuideDto;
+import backend.domain.safety.service.SafetyGuideService;
 import backend.domain.safety.service.SafetyMedicalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -19,6 +22,7 @@ import java.util.List;
 public class SafetyController {
 
     private final SafetyMedicalService safetyMedicalService;
+    private final SafetyGuideService safetyGuideService;
 
     @GetMapping("/medical/nearby")
     @Operation(
@@ -41,5 +45,24 @@ public class SafetyController {
     ) {
         if (size > 50) size = 50;
         return ApiResponse.ok(safetyMedicalService.getNearby(lat, lng, type, size));
+    }
+
+    @GetMapping("/guides")
+    @Operation(
+        summary = "캠핑 안전 가이드·행동요령 조회",
+        description = """
+            캠핑 안전 콘텐츠를 카드 목록으로 반환합니다. 서버 내장 콘텐츠라 파라미터 없이 항상 동일하게 응답합니다.
+
+            **category:** GUIDE(안전 가이드) · ACTION(행동 요령) · 생략 시 전체
+
+            **출처:** 소방청·원주소방서 자료 기반 항목은 응답의 source 필드에 출처가 담깁니다. 화면에 함께 표기해 주세요.
+
+            **활용:** 안전 페이지의 가로 카드 영역
+            """
+    )
+    public ApiResponse<List<SafetyGuideDto>> guides(
+        @Parameter(description = "콘텐츠 구분 (생략 시 전체)") @RequestParam(required = false) GuideCategory category
+    ) {
+        return ApiResponse.ok(safetyGuideService.getGuides(category));
     }
 }
