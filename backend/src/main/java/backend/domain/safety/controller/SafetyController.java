@@ -4,7 +4,9 @@ import backend.common.response.ApiResponse;
 import backend.domain.safety.dto.GuideCategory;
 import backend.domain.safety.dto.MedicalFacilityDto;
 import backend.domain.safety.dto.MedicalType;
+import backend.domain.safety.dto.SafetyAlertDto;
 import backend.domain.safety.dto.SafetyGuideDto;
+import backend.domain.safety.service.SafetyAlertService;
 import backend.domain.safety.service.SafetyGuideService;
 import backend.domain.safety.service.SafetyMedicalService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,6 +25,7 @@ public class SafetyController {
 
     private final SafetyMedicalService safetyMedicalService;
     private final SafetyGuideService safetyGuideService;
+    private final SafetyAlertService safetyAlertService;
 
     @GetMapping("/medical/nearby")
     @Operation(
@@ -64,5 +67,27 @@ public class SafetyController {
         @Parameter(description = "콘텐츠 구분 (생략 시 전체)") @RequestParam(required = false) GuideCategory category
     ) {
         return ApiResponse.ok(safetyGuideService.getGuides(category));
+    }
+
+    @GetMapping("/alerts")
+    @Operation(
+        summary = "재난·기상 정보 조회 (위치 기반)",
+        description = """
+            위경도가 속한 광역시도의 기상특보·지진·산불위험 정보를 카드 목록으로 반환합니다.
+
+            **데이터 소스:** 기상청 기상특보/지진정보 조회서비스, 산림청 산불위험예보
+
+            **level:** INFO(관심) · CAUTION(주의) · WARNING(경계) · DANGER(심각) — 출처가 달라도 4단계로 정규화되어 배지 색상에 그대로 쓸 수 있습니다.
+
+            **주의:** 특보가 없으면 해당 카드는 반환되지 않습니다. 한 출처가 실패해도 나머지는 정상 반환됩니다.
+
+            **활용:** 안전 페이지의 재난·기상 정보 영역
+            """
+    )
+    public ApiResponse<List<SafetyAlertDto>> alerts(
+        @Parameter(description = "위도", example = "37.7734") @RequestParam double lat,
+        @Parameter(description = "경도", example = "127.4102") @RequestParam double lng
+    ) {
+        return ApiResponse.ok(safetyAlertService.getAlerts(lat, lng));
     }
 }
