@@ -1,5 +1,5 @@
 // const DEFAULT_API_BASE_URL = "http://34.228.146.64:8080";
-const DEFAULT_API_BASE_URL = "http://rheonik-dev.r-e.kr:8080";
+const DEFAULT_API_BASE_URL = "http://54.152.204.24:8080";
 
 export function getApiBaseUrl() {
   return process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL;
@@ -22,7 +22,7 @@ export function buildApiUrl(path: string, params?: Record<string, string | numbe
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit, params?: Record<string, string | number | boolean | undefined | null>) {
-  const response = await fetch(buildApiUrl(path, params), {
+  const response = await fetch(buildApiUrl(path, params), { 
     headers: {
       Accept: "application/json",
       ...(init?.headers || {}),
