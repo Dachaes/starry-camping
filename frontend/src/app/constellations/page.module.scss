@@ -21,9 +21,27 @@
   flex-direction: column;
   justify-content: flex-start;
   align-items: flex-start;
+  gap: 8px;
 
   width: 100%;
   min-height: 80px;
+}
+
+.pageName p {
+  margin: 0;
+}
+
+.pageName p:first-child {
+  color: #f4f7ff;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.pageName p:last-child {
+  color: rgb(244 247 255 / 68%);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .contents {

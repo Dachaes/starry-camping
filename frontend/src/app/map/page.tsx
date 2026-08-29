@@ -1,7 +1,7 @@
 import Filter from "@/components/map/Filter";
 import Map from "@/components/map/Map";
-import Campsite from "@/components/card/Campsite";
-import TouristSpot from "@/components/card/TouristSpot";
+import Campsite from "@/components/map/Campsite";
+import TouristSpot from "@/components/map/TouristSpot";
 
 import styles from "./page.module.scss";
 

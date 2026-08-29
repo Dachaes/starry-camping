@@ -1,5 +1,5 @@
 // const DEFAULT_API_BASE_URL = "http://34.228.146.64:8080";
-const DEFAULT_API_BASE_URL = "http://54.152.204.24:8080";
+const DEFAULT_API_BASE_URL = "http://34.230.5.192:8080";
 
 export function getApiBaseUrl() {
   return process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL;

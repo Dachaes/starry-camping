@@ -21,6 +21,19 @@
   font-weight: 700;
 }
 
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.description {
+  margin: 0;
+  color: rgb(244 247 255 / 62%);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 .error {
   margin: 0;
   color: #ffb4a8;
@@ -48,8 +61,8 @@
   box-sizing: border-box;
   padding: 12px 8px;
 
-  background: linear-gradient(180deg, rgb(31 51 91 / 92%), rgb(11 26 55 / 95%));
-  border: 1px solid rgb(111 139 190 / 45%);
+  background-color: rgb(7 15 32 / 62%);
+  border: 1px solid rgb(111 139 190 / 34%);
   border-radius: 6px;
 }
 

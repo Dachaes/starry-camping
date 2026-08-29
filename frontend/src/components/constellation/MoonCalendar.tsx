@@ -9,6 +9,8 @@ import { useMoonInfo } from "@/hooks/use-moon";
 import styles from "./MoonCalendar.module.scss";
 
 const TITLE = "\uB2EC \uBC1D\uAE30 \uCE98\uB9B0\uB354";
+const DESCRIPTION =
+  "\uC774\uBC88 \uB2EC, \uB2EC\uC758 \uBAA8\uC591\uACFC \uBC1D\uAE30 \uBCC0\uD654\uB97C \uD655\uC778\uD574 \uBCF4\uC138\uC694.";
 const LOAD_ERROR =
   "\uB370\uC774\uD130\uB97C \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
 const EMPTY_MESSAGE = "\uD45C\uC2DC\uD560 \uB370\uC774\uD130\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.";
@@ -102,7 +104,10 @@ export default function MoonCalendar() {
 
   return (
     <section className={styles.section}>
-      <h3 className={styles.title}>{TITLE}</h3>
+      <div className={styles.header}>
+        <h3 className={styles.title}>{TITLE}</h3>
+        <p className={styles.description}>{DESCRIPTION}</p>
+      </div>
 
       {isLoading && <Spinner label="" />}
       {isError && (

@@ -1,9 +1,9 @@
-import Constellation from "@/components/card/Constellation";
+import Constellation from "@/components/constellation/Constellation";
 import ConstellationAudio from "@/components/constellation/ConstellationAudio";
 import MoonCalendar from "@/components/constellation/MoonCalendar";
+import ObservationTip from "@/components/constellation/ObservationTip";
 import OptimalObservation from "@/components/constellation/OptimalObservation";
 import RecommendedGear from "@/components/constellation/RecommendedGear";
-import ObservationTip from "@/components/constellation/ObservationTip";
 
 import styles from "./page.module.scss";
 
@@ -35,7 +35,7 @@ export default function ConstellationsPage() {
           <div className={styles.sectionRow}>
             <OptimalObservation />
             <RecommendedGear />
-            <ObservationTip />       
+            <ObservationTip />
           </div>
         </div>
       </div>
