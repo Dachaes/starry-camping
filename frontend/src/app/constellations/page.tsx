@@ -1,5 +1,5 @@
-import Constellation from "@/components/constellation/Constellation";
 import ConstellationAudio from "@/components/constellation/ConstellationAudio";
+import Constellations from "@/components/constellation/Constellations";
 import MoonCalendar from "@/components/constellation/MoonCalendar";
 import ObservationTip from "@/components/constellation/ObservationTip";
 import OptimalObservation from "@/components/constellation/OptimalObservation";
@@ -11,22 +11,21 @@ export default function ConstellationsPage() {
   return (
     <section className={styles.page}>
       <div className={styles.pageName}>
-        <p>실시간 별자리</p>
-        <p>현재 시간과 위치에서 볼 수 있는 별자리를 안내해 드려요.</p>
+        <p>{"\uBCC4\uC790\uB9AC \uB3C4\uAC10"}</p>
+        <p>
+          {
+            "\uACC4\uC808\uACFC \uCD94\uCC9C \uAD00\uCE21 \uC6D4\uC744 \uAE30\uC900\uC73C\uB85C \uBCC4\uC790\uB9AC\uB97C \uC27D\uAC8C \uBE44\uAD50\uD574 \uBCF4\uC138\uC694."
+          }
+        </p>
       </div>
 
       <div className={styles.contents}>
         <div className={styles.sectionColumn}>
-          {/* 별자리 카드 리스트 */}
           <div className={styles.sectionRow}>
-            <Constellation />
-            <Constellation />
-            <Constellation />
+            <Constellations />
           </div>
 
-          {/* 별자리 카드 상세 1개 + 오디오 설명 */}
           <div className={styles.sectionRow}>
-            <Constellation />
             <ConstellationAudio />
           </div>
 

@@ -1,0 +1,168 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 18px;
+
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  color: #f4f7ff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.description {
+  margin: 0;
+  color: rgb(244 247 255 / 62%);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.error {
+  margin: 0;
+  color: #ffb4a8;
+}
+
+.empty {
+  margin: 0;
+  color: rgb(244 247 255 / 72%);
+}
+
+.cardList {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+}
+
+.cardList::-webkit-scrollbar {
+  height: 8px;
+}
+
+.cardList::-webkit-scrollbar-track {
+  background-color: rgb(7 15 32 / 62%);
+  border-radius: 999px;
+}
+
+.cardList::-webkit-scrollbar-thumb {
+  background-color: rgb(111 139 190 / 52%);
+  border-radius: 999px;
+}
+
+.card {
+  display: flex;
+  flex: 0 0 164px;
+  flex-direction: column;
+  gap: 10px;
+
+  min-height: 128px;
+  box-sizing: border-box;
+  padding: 12px;
+  scroll-snap-align: start;
+
+  background-color: rgb(7 15 32 / 62%);
+  border: 1px solid rgb(111 139 190 / 34%);
+  border-radius: 6px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.code {
+  color: #f7c873;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+
+  color: #f7c873;
+  font-size: 11px;
+  font-weight: 700;
+
+  background-color: rgb(247 200 115 / 14%);
+  border: 1px solid rgb(247 200 115 / 35%);
+  border-radius: 999px;
+}
+
+.nameGroup {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.koreanName {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #f4f7ff;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.englishName {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: rgb(244 247 255 / 58%);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.season {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: auto 0 0;
+
+  color: rgb(244 247 255 / 62%);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.season strong {
+  flex: 0 0 auto;
+  color: #f7c873;
+  font-weight: 700;
+}
+
+.season span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (width <= 720px) {
+  .card {
+    flex-basis: 148px;
+  }
+}
