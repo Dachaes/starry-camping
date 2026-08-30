@@ -7,22 +7,22 @@ const DESCRIPTION = "오늘 보이는 천체를 더 선명하게 관측해 보�
 
 const GEARS = [
   {
-    description: "넓은 하늘을 가볍게 훑어볼 때 좋아요.",
+    description: "넓은 하늘을 가볍게 훑어보기 좋아요.",
     image: "/images/binoculars.png",
     name: "쌍안경",
   },
   {
-    description: "달, 행성, 성단처럼 좁은 대상을 자세히 볼 때 좋아요.",
+    description: "달, 행성, 성단처럼 작은 대상을 자세히 보기 좋아요.",
     image: "/images/telescope.png",
     name: "망원경",
   },
   {
-    description: "쌍안경이나 카메라를 흔들림 없이 고정할 때 좋아요.",
+    description: "쌍안경이나 카메라를 흔들림 없이 고정하기 좋아요.",
     image: "/images/tripod.png",
     name: "삼각대",
   },
   {
-    description: "오래 하늘을 바라볼 때 편하게 자세를 유지할 수 있어요.",
+    description: "오래 하늘을 바라볼 때 편안한 자세를 유지할 수 있어요.",
     image: "/images/chair.png",
     name: "접이식 의자",
   },

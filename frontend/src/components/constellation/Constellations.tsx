@@ -5,24 +5,25 @@ import { useConstellations } from "@/hooks/use-constellations";
 
 import styles from "./Constellations.module.scss";
 
-const TITLE = "\uBCC4\uC790\uB9AC \uB3C4\uAC10";
+import type { ConstellationItem } from "@/api/constellations";
+
+const TITLE = "별자리 도감";
 const DESCRIPTION =
-  "\uACC4\uC808\uBCC4\uB85C \uAD00\uCE21\uD558\uAE30 \uC88B\uC740 \uBCC4\uC790\uB9AC\uB97C \uD55C\uB208\uC5D0 \uC0B4\uD3B4\uBCF4\uC138\uC694.";
-const LOAD_ERROR =
-  "\uBCC4\uC790\uB9AC \uB3C4\uAC10\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
-const EMPTY_MESSAGE = "\uD45C\uC2DC\uD560 \uBCC4\uC790\uB9AC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.";
+  "계절별로 관측하기 좋은 별자리를 한눈에 살펴보세요.";
+const LOAD_ERROR = "별자리 도감을 불러오지 못했습니다.";
+const EMPTY_MESSAGE = "표시할 별자리가 없습니다.";
 
 const SEASON_LABELS: Record<string, string> = {
-  SPRING: "\uBD04",
-  SUMMER: "\uC5EC\uB984",
-  AUTUMN: "\uAC00\uC744",
-  FALL: "\uAC00\uC744",
-  WINTER: "\uACA8\uC6B8",
+  SPRING: "봄",
+  SUMMER: "여름",
+  AUTUMN: "가을",
+  FALL: "가을",
+  WINTER: "겨울",
 };
 
 function formatSeason(season: string | null) {
   if (!season) {
-    return "\uACC4\uC808 \uC815\uBCF4 \uC5C6\uC74C";
+    return "계절 정보 없음";
   }
 
   return SEASON_LABELS[season] ?? season;
@@ -33,10 +34,18 @@ function formatMonths(months: number[]) {
     return "";
   }
 
-  return months.map((month) => `${month}\uC6D4`).join(", ");
+  return months.map((month) => `${month}월`).join(", ");
 }
 
-export default function Constellations() {
+type ConstellationsProps = {
+  selectedCode?: string | null;
+  onSelect?: (constellation: ConstellationItem) => void;
+};
+
+export default function Constellations({
+  selectedCode = null,
+  onSelect,
+}: ConstellationsProps) {
   const { data = [], isLoading, isError, error } = useConstellations();
 
   return (
@@ -60,11 +69,19 @@ export default function Constellations() {
       {!isLoading && !isError && data.length > 0 && (
         <div className={styles.cardList} aria-label={TITLE}>
           {data.map((constellation) => (
-            <article className={styles.card} key={constellation.code}>
+            <button
+              className={`${styles.card} ${
+                selectedCode === constellation.code ? styles.selectedCard : ""
+              }`}
+              key={constellation.code}
+              type="button"
+              aria-pressed={selectedCode === constellation.code}
+              onClick={() => onSelect?.(constellation)}
+            >
               <div className={styles.cardTop}>
                 <span className={styles.code}>{constellation.code}</span>
                 {constellation.featured && (
-                  <span className={styles.badge}>{"\uCD94\uCC9C"}</span>
+                  <span className={styles.badge}>추천</span>
                 )}
               </div>
 
@@ -83,7 +100,7 @@ export default function Constellations() {
                   <span>{formatMonths(constellation.bestMonths)}</span>
                 )}
               </p>
-            </article>
+            </button>
           ))}
         </div>
       )}

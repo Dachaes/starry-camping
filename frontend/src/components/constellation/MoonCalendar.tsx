@@ -8,12 +8,10 @@ import { useMoonInfo } from "@/hooks/use-moon";
 
 import styles from "./MoonCalendar.module.scss";
 
-const TITLE = "\uB2EC \uBC1D\uAE30 \uCE98\uB9B0\uB354";
-const DESCRIPTION =
-  "\uC774\uBC88 \uB2EC, \uB2EC\uC758 \uBAA8\uC591\uACFC \uBC1D\uAE30 \uBCC0\uD654\uB97C \uD655\uC778\uD574 \uBCF4\uC138\uC694.";
-const LOAD_ERROR =
-  "\uB370\uC774\uD130\uB97C \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
-const EMPTY_MESSAGE = "\uD45C\uC2DC\uD560 \uB370\uC774\uD130\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.";
+const TITLE = "달 밝기 캘린더";
+const DESCRIPTION = "이번 달, 달의 모양과 밝기 변화를 확인해 보세요.";
+const LOAD_ERROR = "데이터를 불러오지 못했습니다.";
+const EMPTY_MESSAGE = "표시할 데이터가 없습니다.";
 
 type MoonCalendarItem = {
   astronomicalTwilightEvening: string | null;
@@ -75,28 +73,28 @@ export default function MoonCalendar() {
   const detailItems = todayMoon
     ? [
         {
-          icon: "\u25D0",
-          label: "\uB2EC\uC758 \uB098\uC774",
-          value: `${todayMoon.moonAge}\uC77C`,
+          icon: "◐",
+          label: "달의 나이",
+          value: `${todayMoon.moonAge}일`,
         },
         {
-          icon: "\u2197",
-          label: "\uB2EC \uB728\uB294 \uC2DC\uAC04",
+          icon: "↗",
+          label: "달 뜨는 시간",
           value: todayMoon.moonrise ?? "-",
         },
         {
-          icon: "\u2198",
-          label: "\uB2EC \uC9C0\uB294 \uC2DC\uAC04",
+          icon: "↘",
+          label: "달 지는 시간",
           value: todayMoon.moonset ?? "-",
         },
         {
-          icon: "\u2726",
-          label: "\uD558\uB298\uC774 \uC5B4\uB450\uC6CC\uC9C0\uB294 \uC2DC\uAC04",
+          icon: "✦",
+          label: "하늘이 어두워지는 시간",
           value: todayMoon.astronomicalTwilightEvening ?? "-",
         },
         {
-          icon: "\u2303",
-          label: "\uB2EC\uC774 \uAC00\uC7A5 \uB192\uC740 \uC2DC\uAC04",
+          icon: "⌃",
+          label: "달이 가장 높은 시간",
           value: todayMoon.moontransit ?? "-",
         },
       ]

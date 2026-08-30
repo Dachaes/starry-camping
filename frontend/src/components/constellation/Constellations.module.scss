@@ -7,6 +7,7 @@
 
   width: 100%;
   min-width: 0;
+  max-height: 540px;
   box-sizing: border-box;
   padding: 18px;
 
@@ -47,16 +48,16 @@
 
 .cardList {
   display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
   gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scroll-snap-type: x proximity;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .cardList::-webkit-scrollbar {
-  height: 8px;
+  width: 8px;
 }
 
 .cardList::-webkit-scrollbar-track {
@@ -70,19 +71,42 @@
 }
 
 .card {
+  appearance: none;
   display: flex;
-  flex: 0 0 164px;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: 10px;
 
-  min-height: 128px;
+  min-height: 116px;
   box-sizing: border-box;
   padding: 12px;
-  scroll-snap-align: start;
 
   background-color: rgb(7 15 32 / 62%);
   border: 1px solid rgb(111 139 190 / 34%);
   border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.card:hover {
+  background-color: rgb(12 29 60 / 82%);
+  border-color: rgb(247 200 115 / 42%);
+  transform: translateY(-2px);
+}
+
+.card:focus-visible {
+  outline: 2px solid #f7c873;
+  outline-offset: 2px;
+}
+
+.selectedCard {
+  background-color: rgb(20 42 78 / 92%);
+  border-color: rgb(247 200 115 / 72%);
+  box-shadow: 0 0 0 1px rgb(247 200 115 / 20%) inset;
 }
 
 .cardTop {
@@ -162,7 +186,11 @@
 }
 
 @media (width <= 720px) {
+  .section {
+    max-height: 450px;
+  }
+
   .card {
-    flex-basis: 148px;
+    min-height: 108px;
   }
 }

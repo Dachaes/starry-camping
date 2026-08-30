@@ -9,9 +9,9 @@ import { useMoonInfo } from "@/hooks/use-moon";
 import styles from "./OptimalObservation.module.scss";
 
 const TITLE = "최적 관측 시간";
-const DESCRIPTION = "오늘 밤 관측하기 가장 좋은 시간이에요.";
+const DESCRIPTION = "오늘 밤 별을 보기 좋은 시간대를 확인해 보세요.";
 const OBSERVATION_TIME = "21:00 ~ 02:00";
-const LOAD_ERROR = "남중 시간 데이터를 불러오지 못했습니다.";
+const LOAD_ERROR = "달 위치 데이터를 불러오지 못했습니다.";
 
 type MoonTransitItem = {
   moontransit: string | null;
@@ -63,7 +63,7 @@ export default function OptimalObservation() {
       <div className={styles.cardList}>
         <div className={styles.timeCard}>
           <span aria-hidden="true" className={styles.cardIcon}>
-            ✦
+            ★
           </span>
           <div className={styles.cardText}>
             <span className={styles.cardLabel}>추천 시간</span>
@@ -84,14 +84,14 @@ export default function OptimalObservation() {
 
         <div className={styles.timeCard}>
           <span aria-hidden="true" className={styles.cardIcon}>
-            ↗
+            ☾
           </span>
           <div className={styles.cardText}>
             <span className={styles.cardLabel}>시간 관측 팁</span>
             <ul className={styles.tipList}>
-              <li>달이 뜨기 전이나 달이 진 뒤 시간을 활용하기</li>
-              <li>달이 가장 높은 시간 전후에는 어두운 별 관측 피하기</li>
-              <li>새벽 시간대는 대기가 안정되어 별빛이 더 또렷할 수 있어요</li>
+              <li>달이 뜨기 전이나 달이 진 뒤의 시간대를 활용하기</li>
+              <li>달이 가장 높은 시간 전후에는 어두운 별 관측을 피하기</li>
+              <li>관측 전 20분 정도 눈이 어둠에 적응하도록 기다리기</li>
             </ul>
           </div>
         </div>

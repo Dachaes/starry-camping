@@ -1,5 +1,10 @@
+"use client";
+
+import { useState } from "react";
+
 import ConstellationAudio from "@/components/constellation/ConstellationAudio";
 import Constellations from "@/components/constellation/Constellations";
+import ConstellationShape from "@/components/constellation/ConstellationShape";
 import MoonCalendar from "@/components/constellation/MoonCalendar";
 import ObservationTip from "@/components/constellation/ObservationTip";
 import OptimalObservation from "@/components/constellation/OptimalObservation";
@@ -7,26 +12,36 @@ import RecommendedGear from "@/components/constellation/RecommendedGear";
 
 import styles from "./page.module.scss";
 
+import type { ConstellationItem } from "@/api/constellations";
+
 export default function ConstellationsPage() {
+  const [selectedConstellation, setSelectedConstellation] =
+    useState<ConstellationItem | null>(null);
+
   return (
     <section className={styles.page}>
       <div className={styles.pageName}>
-        <p>{"\uBCC4\uC790\uB9AC \uB3C4\uAC10"}</p>
-        <p>
-          {
-            "\uACC4\uC808\uACFC \uCD94\uCC9C \uAD00\uCE21 \uC6D4\uC744 \uAE30\uC900\uC73C\uB85C \uBCC4\uC790\uB9AC\uB97C \uC27D\uAC8C \uBE44\uAD50\uD574 \uBCF4\uC138\uC694."
-          }
-        </p>
+        <p>별자리 도감</p>
+        <p>계절과 추천 관측 월을 기준으로 별자리를 쉽게 비교해 보세요.</p>
       </div>
 
       <div className={styles.contents}>
         <div className={styles.sectionColumn}>
           <div className={styles.sectionRow}>
-            <Constellations />
+            <div className={styles.shapeArea}>
+              <ConstellationShape constellation={selectedConstellation} />
+            </div>
+
+            <div className={styles.listArea}>
+              <Constellations
+                selectedCode={selectedConstellation?.code ?? null}
+                onSelect={setSelectedConstellation}
+              />
+            </div>
           </div>
 
           <div className={styles.sectionRow}>
-            <ConstellationAudio />
+            <ConstellationAudio constellation={selectedConstellation} />
           </div>
 
           <MoonCalendar />
