@@ -25,7 +25,12 @@
     background:
       radial-gradient(circle at 72% 22%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.5px),
       radial-gradient(circle at 62% 48%, rgba(113, 160, 255, 0.72) 0 1px, transparent 1.5px),
-      linear-gradient(90deg, rgba(2, 8, 23, 0.96) 0%, rgba(5, 14, 38, 0.72) 48%, rgba(5, 17, 45, 0.1) 100%),
+      linear-gradient(
+        90deg,
+        rgba(2, 8, 23, 0.96) 0%,
+        rgba(5, 14, 38, 0.72) 48%,
+        rgba(5, 17, 45, 0.1) 100%
+      ),
       radial-gradient(circle at 72% 54%, rgba(58, 118, 245, 0.46), transparent 25%),
       linear-gradient(145deg, #020817 0%, #0b1d4b 58%, #15101e 100%);
     background-size:
@@ -44,7 +49,12 @@
     width: 52%;
     height: 72%;
     background:
-      linear-gradient(135deg, transparent 0 48%, rgba(255, 220, 135, 0.95) 49% 51%, transparent 52%),
+      linear-gradient(
+        135deg,
+        transparent 0 48%,
+        rgba(255, 220, 135, 0.95) 49% 51%,
+        transparent 52%
+      ),
       radial-gradient(circle at 72% 74%, rgba(255, 180, 83, 0.9), transparent 7%),
       linear-gradient(160deg, transparent 0 44%, rgba(5, 8, 17, 0.95) 45% 52%, transparent 53%),
       linear-gradient(20deg, #091022 0 34%, #17284c 35% 42%, #07101f 43% 100%);
@@ -62,7 +72,7 @@
 
 .eyebrow {
   margin-bottom: 12px;
-  color: rgba(213, 220, 237, 0.72);
+  color: rgba(15, 16, 17, 0.72);
   font-size: 14px;
   font-weight: 800;
 }
@@ -86,10 +96,10 @@
 }
 
 .searchPanel {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 0.7fr auto;
+  display: flex;
+  // grid-template-columns: 1.1fr 1.1fr 1fr 0.7fr auto;
   gap: 12px;
-  width: min(100%, 760px);
+  width: min(107%, 760px);
   margin-top: 24px;
   padding: 14px;
   border: 1px solid rgba(118, 136, 184, 0.28);
@@ -156,8 +166,7 @@
   border: 1px solid rgba(118, 136, 184, 0.24);
   border-radius: 12px;
   background:
-    linear-gradient(180deg, rgba(14, 31, 70, 0.82), rgba(7, 17, 42, 0.86)),
-    rgba(5, 12, 31, 0.88);
+    linear-gradient(180deg, rgba(14, 31, 70, 0.82), rgba(7, 17, 42, 0.86)), rgba(5, 12, 31, 0.88);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
 }
 
@@ -239,7 +248,13 @@
   border-radius: 50%;
   background:
     radial-gradient(circle, #0b1838 0 57%, transparent 58%),
-    conic-gradient(from 220deg, #32d6c8 0 58%, #5b8cff 58% 76%, #8b5cf6 76% 86%, rgba(255, 255, 255, 0.1) 86% 100%);
+    conic-gradient(
+      from 220deg,
+      #32d6c8 0 58%,
+      #5b8cff 58% 76%,
+      #8b5cf6 76% 86%,
+      rgba(255, 255, 255, 0.1) 86% 100%
+    );
 
   strong {
     font-size: 56px;
@@ -278,8 +293,11 @@
     display: block;
     height: 4px;
     border-radius: 999px;
-    background:
-      linear-gradient(90deg, #37e0b5 0 var(--value), rgba(118, 136, 184, 0.24) var(--value) 100%);
+    background: linear-gradient(
+      90deg,
+      #37e0b5 0 var(--value),
+      rgba(118, 136, 184, 0.24) var(--value) 100%
+    );
   }
 }
 
@@ -399,8 +417,7 @@
     radial-gradient(circle at 58% 52%, rgba(255, 238, 91, 0.88), transparent 5%),
     radial-gradient(circle at 72% 72%, rgba(255, 238, 91, 0.7), transparent 5%),
     radial-gradient(circle at 42% 40%, rgba(29, 231, 163, 0.72), transparent 8%),
-    radial-gradient(circle at 68% 40%, rgba(42, 174, 255, 0.6), transparent 16%),
-    #06142f;
+    radial-gradient(circle at 68% 40%, rgba(42, 174, 255, 0.6), transparent 16%), #06142f;
 }
 
 .koreaShape {
@@ -409,8 +426,23 @@
   background:
     radial-gradient(circle, rgba(255, 255, 128, 0.8) 0 2px, transparent 2.6px),
     linear-gradient(135deg, rgba(31, 220, 162, 0.52), rgba(42, 119, 255, 0.4));
-  background-size: 22px 22px, auto;
-  clip-path: polygon(52% 0, 68% 13%, 62% 27%, 74% 42%, 64% 58%, 72% 75%, 52% 100%, 36% 82%, 42% 62%, 27% 42%, 38% 28%, 33% 12%);
+  background-size:
+    22px 22px,
+    auto;
+  clip-path: polygon(
+    52% 0,
+    68% 13%,
+    62% 27%,
+    74% 42%,
+    64% 58%,
+    72% 75%,
+    52% 100%,
+    36% 82%,
+    42% 62%,
+    27% 42%,
+    38% 28%,
+    33% 12%
+  );
   filter: drop-shadow(0 0 22px rgba(58, 186, 255, 0.45));
 }
 
