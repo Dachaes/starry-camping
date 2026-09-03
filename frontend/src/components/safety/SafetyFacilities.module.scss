@@ -1,0 +1,228 @@
+.section {
+  flex: 1 0 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 12px;
+  padding: 16px;
+
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+}
+
+.title {
+  color: #f4f7ff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+
+  background-color: rgba(6, 20, 47, 0.7);
+  border: 1px solid #324568;
+  border-radius: 6px;
+}
+
+.tab {
+  flex: 1 0 0;
+  min-height: 30px;
+  padding: 0 10px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #ffffff;
+    background-color: rgba(121, 145, 207, 0.14);
+    outline: none;
+  }
+}
+
+.activeTab {
+  color: #ffffff;
+  background-color: #324568;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #324568;
+  }
+}
+
+.message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 120px;
+  padding: 12px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 13px;
+  text-align: center;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+
+  background-color: rgba(6, 20, 47, 0.55);
+  border: 1px solid rgba(50, 69, 104, 0.7);
+  border-radius: 6px;
+  transition: border-color 160ms ease;
+
+  &:hover {
+    border-color: #324568;
+  }
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+
+  color: #ffffff;
+  border-radius: 999px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: #f4f7ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 12px;
+}
+
+.addr {
+  color: rgba(213, 220, 237, 0.5);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directions {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+
+  color: #f4f7ff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  background-color: rgba(50, 69, 104, 0.5);
+  border: 1px solid #324568;
+  border-radius: 999px;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #324568;
+    border-color: rgba(152, 184, 255, 0.6);
+    outline: none;
+  }
+}
+
+.moreButton {
+  min-height: 34px;
+
+  color: rgba(213, 220, 237, 0.82);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  background: transparent;
+  border: 1px dashed rgba(50, 69, 104, 0.9);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #ffffff;
+    border-color: #324568;
+    outline: none;
+  }
+}
+
+/* 시설 종류별 색상 — 아이콘 원과 배지에 함께 적용됩니다. */
+.emergency {
+  background-color: #ef4444;
+}
+
+.hospital {
+  background-color: #f7c873;
+  color: #091a36;
+}
+
+.pharmacy {
+  background-color: #3ee7a9;
+  color: #091a36;
+}
