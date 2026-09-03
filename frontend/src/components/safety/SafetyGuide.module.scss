@@ -1,0 +1,195 @@
+.section {
+  flex: 1 0 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 16px;
+  padding: 16px;
+
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.sectionTitle {
+  color: #f4f7ff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.hint {
+  color: rgba(213, 220, 237, 0.45);
+  font-size: 12px;
+}
+
+.message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 96px;
+  padding: 12px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 13px;
+  text-align: center;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.groupTitle {
+  color: #f4f7ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.groupDescription {
+  color: rgba(213, 220, 237, 0.45);
+  font-size: 12px;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+  align-items: start;
+  list-style: none;
+}
+
+.card {
+  background-color: rgba(6, 20, 47, 0.55);
+  border: 1px solid rgba(50, 69, 104, 0.7);
+  border-radius: 6px;
+  transition: border-color 160ms ease;
+
+  &:hover {
+    border-color: #324568;
+  }
+}
+
+.details {
+  /* 기본 삼각형 마커를 숨기고 직접 만든 화살표를 씁니다. */
+  &[open] .chevron {
+    transform: rotate(180deg);
+  }
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(152, 184, 255, 0.7);
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+}
+
+.icon {
+  flex: 0 0 auto;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.summaryText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  color: #f4f7ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: rgba(213, 220, 237, 0.6);
+  font-size: 12px;
+}
+
+.chevron {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+
+  border-right: 2px solid rgba(213, 220, 237, 0.6);
+  border-bottom: 2px solid rgba(213, 220, 237, 0.6);
+  transform: rotate(45deg);
+  transform-origin: center;
+  transition: transform 180ms ease;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px 14px;
+  border-top: 1px solid rgba(50, 69, 104, 0.5);
+  padding-top: 12px;
+  margin-top: 2px;
+}
+
+.intro {
+  color: rgba(213, 220, 237, 0.82);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 18px;
+
+  color: rgba(213, 220, 237, 0.82);
+  font-size: 13px;
+  line-height: 1.7;
+
+  li::marker {
+    color: rgba(152, 184, 255, 0.8);
+    font-weight: 700;
+  }
+}
+
+.source {
+  color: rgba(213, 220, 237, 0.4);
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

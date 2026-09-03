@@ -75,3 +75,31 @@ export async function getSafetyAlerts({ lat, lng }: { lat: number; lng: number }
 
   return response.data ?? [];
 }
+
+export type GuideCategory = "GUIDE" | "ACTION";
+
+export type SafetyGuideItem = {
+  id: number;
+  category: GuideCategory;
+  icon: string | null;
+  title: string;
+  summary: string | null;
+  content: string;
+  /** 공공기관 자료를 인용한 경우에만 값이 있습니다. */
+  source: string | null;
+  displayOrder: number;
+};
+
+export async function getSafetyGuides(category?: GuideCategory) {
+  const response = await apiRequest<ApiEnvelope<SafetyGuideItem[]>>(
+    "/api/v1/safety/guides",
+    undefined,
+    category ? { category } : undefined,
+  );
+
+  if (!response.success) {
+    throw new Error(response.message ?? "안전 가이드를 불러오지 못했습니다.");
+  }
+
+  return response.data ?? [];
+}
