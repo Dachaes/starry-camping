@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { getStarIndex, type StarIndexResponse } from "@/api/starIndex";
 import styles from "@/app/page.module.scss";
+import Spinner from "@/components/common/Spinner";
 import { useLocationStore } from "@/stores/use-location-store";
 
 import type { CSSProperties } from "react";
@@ -11,7 +12,7 @@ import type { CSSProperties } from "react";
 export default function StarIndexCard() {
   const latitude = useLocationStore((state) => state.latitude);
   const longitude = useLocationStore((state) => state.longitude);
-
+  const [isLoading, setIsLoading] = useState(false);
   const [starIndex, setStarIndex] = useState<StarIndexResponse | null>(null);
 
   useEffect(() => {
@@ -19,6 +20,8 @@ export default function StarIndexCard() {
 
     const fetchStarIndex = async () => {
       try {
+        setIsLoading(true);
+
         const data = await getStarIndex(latitude, longitude);
 
         console.log("[star-index] 조회 성공", data);
@@ -26,6 +29,8 @@ export default function StarIndexCard() {
         setStarIndex(data);
       } catch (error) {
         console.error("[star-index] 조회 실패", error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -74,8 +79,14 @@ export default function StarIndexCard() {
       <div className={styles.indexBody}>
         <div className={styles.scoreGauge}>
           <div className={styles.gaugeArc}>
-            <strong>{starIndex ? starIndex.totalScore : "-"}</strong>
-            <span>점</span>
+            {isLoading ? (
+              <Spinner size={36} label="" />
+            ) : (
+              <>
+                <strong>{starIndex?.totalScore ?? "-"}</strong>
+                <span>점</span>
+              </>
+            )}
           </div>
 
           <p>{starIndex?.grade ?? "불러오는 중..."}</p>
