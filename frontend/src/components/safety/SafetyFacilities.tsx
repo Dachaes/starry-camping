@@ -5,6 +5,7 @@ import { useState } from "react";
 import Spinner from "@/components/common/Spinner";
 import { useLocation } from "@/hooks/use-location";
 import { useMedicalNearby } from "@/hooks/use-safety";
+import { useSafetyFilterStore } from "@/stores/use-safety-filter-store";
 
 import styles from "./SafetyFacilities.module.scss";
 
@@ -68,7 +69,8 @@ function buildDirectionsUrl(facility: MedicalFacility) {
 }
 
 export default function SafetyFacilities() {
-  const [activeType, setActiveType] = useState<MedicalType>("ALL");
+  const activeType = useSafetyFilterStore((state) => state.activeType);
+  const setActiveType = useSafetyFilterStore((state) => state.setActiveType);
   const [expanded, setExpanded] = useState(false);
 
   const { latitude, longitude, status: locationStatus, error: locationError } = useLocation();
