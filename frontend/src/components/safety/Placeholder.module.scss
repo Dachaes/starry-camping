@@ -1,0 +1,28 @@
+/* 아직 구현하지 않은 안전 페이지 섹션의 임시 자리입니다. */
+.section {
+  flex: 1 0 0;
+  min-width: 0;
+  min-height: 160px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 16px;
+
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+}
+
+.title {
+  color: #f4f7ff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.note {
+  color: rgba(213, 220, 237, 0.5);
+  font-size: 12px;
+}
