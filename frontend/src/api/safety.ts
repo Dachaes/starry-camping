@@ -44,3 +44,34 @@ export async function getMedicalNearby({
 
   return response.data ?? [];
 }
+
+export type AlertCategory = "WEATHER" | "EARTHQUAKE" | "FOREST_FIRE";
+export type AlertLevel = "INFO" | "CAUTION" | "WARNING" | "DANGER";
+
+export type SafetyAlert = {
+  category: AlertCategory;
+  level: AlertLevel;
+  /** 심각도 표시 문구. 출처마다 달라서 백엔드가 준 값을 그대로 씁니다. (관심 / 낮음 / 주의보 …) */
+  levelLabel: string | null;
+  icon: string | null;
+  title: string;
+  summary: string | null;
+  region: string | null;
+  /** 출처마다 형식이 다릅니다. (20260831024920, 2026-09-03 17 …) */
+  announcedAt: string | null;
+  source: string | null;
+};
+
+export async function getSafetyAlerts({ lat, lng }: { lat: number; lng: number }) {
+  const response = await apiRequest<ApiEnvelope<SafetyAlert[]>>(
+    "/api/v1/safety/alerts",
+    undefined,
+    { lat, lng },
+  );
+
+  if (!response.success) {
+    throw new Error(response.message ?? "재난·기상 정보를 불러오지 못했습니다.");
+  }
+
+  return response.data ?? [];
+}

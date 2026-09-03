@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { getMedicalNearby, type MedicalType } from "@/api/safety";
+import { getMedicalNearby, getSafetyAlerts, type MedicalType } from "@/api/safety";
 
 type UseMedicalNearbyParams = {
   latitude: number | null;
@@ -14,6 +14,19 @@ export function useMedicalNearby({ latitude, longitude, type }: UseMedicalNearby
   return useQuery({
     queryKey: ["safety-medical", latitude, longitude, type],
     queryFn: () => getMedicalNearby({ lat: latitude as number, lng: longitude as number, type }),
+    enabled: latitude !== null && longitude !== null,
+  });
+}
+
+type UseSafetyAlertsParams = {
+  latitude: number | null;
+  longitude: number | null;
+};
+
+export function useSafetyAlerts({ latitude, longitude }: UseSafetyAlertsParams) {
+  return useQuery({
+    queryKey: ["safety-alerts", latitude, longitude],
+    queryFn: () => getSafetyAlerts({ lat: latitude as number, lng: longitude as number }),
     enabled: latitude !== null && longitude !== null,
   });
 }
