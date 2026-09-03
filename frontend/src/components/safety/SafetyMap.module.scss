@@ -93,10 +93,10 @@
 }
 
 /* OSM 타일은 밝은 지도라, 타일 레이어에만 필터를 걸어 밤하늘 톤에 맞춥니다.
+   invert 후 hue-rotate로 숲·물의 색을 청록 계열로 돌려 팔레트와 맞췄습니다.
    마커·팝업은 다른 pane에 있어 색이 그대로 유지됩니다. */
 .map :global(.leaflet-tile-pane) {
-  filter: invert(1) grayscale(0.92) brightness(0.86) contrast(1.06) sepia(0.35) hue-rotate(185deg)
-    saturate(1.4);
+  filter: invert(1) hue-rotate(250deg) brightness(0.78) contrast(1.14) saturate(0.5);
 }
 
 /* ── 지도 위 컨트롤 ── */
