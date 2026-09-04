@@ -1,12 +1,54 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { getHourlyWeather, type WeatherItem } from "@/api/weather";
 import styles from "@/app/page.module.scss";
+import { useLocation } from "@/hooks/use-location";
 
-import type { WeatherHour } from "@/components/home/home-data";
-
-type WeatherForecastCardProps = {
-  hours: WeatherHour[];
+type WeatherHour = {
+  time: string;
+  temp: string;
+  rain: string;
 };
 
-export default function WeatherForecastCard({ hours }: WeatherForecastCardProps) {
+export default function WeatherForecastCard() {
+  const { latitude, longitude } = useLocation();
+
+  const [weather, setWeather] = useState<WeatherItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (latitude === null || longitude === null) return;
+
+    const fetchWeather = async () => {
+      try {
+        setIsLoading(true);
+
+        const data = await getHourlyWeather(latitude, longitude, 1);
+
+        console.log("[weather] 조회 성공", data);
+
+        setWeather(data);
+      } catch (error) {
+        console.error("[weather] 조회 실패", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchWeather();
+  }, [latitude, longitude]);
+
+  const hours: WeatherHour[] = weather
+    .filter((item) => new Date(item.dateTime) >= new Date())
+    .slice(0, 6)
+    .map((item) => ({
+      time: formatHour(item.dateTime),
+      temp: `${item.temperature}°`,
+      rain: `${item.precipProbability}%`,
+    }));
+
   return (
     <article className={`${styles.card} ${styles.forecastCard}`}>
       <div className={styles.cardHeader}>
@@ -21,9 +63,12 @@ export default function WeatherForecastCard({ hours }: WeatherForecastCardProps)
         <div className={styles.currentWeather}>
           <div className={styles.moonIcon} />
           <div>
-            <strong>16°C</strong>
-            <p>맑음</p>
-            <span>체감 15°C · 습도 56% · 북동 2.1m/s</span>
+            <strong>{isLoading ? "-" : weather[0] ? `${weather[0].temperature}°C` : "-"}</strong>
+            <p>{weather[0]?.weatherDescription ?? "불러오는 중..."}</p>
+            <span>
+              체감 - · 습도 {weather[0]?.humidity ?? "-"}% · {weather[0]?.windDirection ?? "-"}{" "}
+              {weather[0]?.windSpeed ?? "-"}m/s
+            </span>
           </div>
         </div>
 
@@ -45,4 +90,10 @@ export default function WeatherForecastCard({ hours }: WeatherForecastCardProps)
       </div>
     </article>
   );
+}
+
+function formatHour(dateTime: string) {
+  const hour = Number(dateTime.slice(11, 13));
+
+  return `${hour.toString().padStart(2, "0")}시`;
 }
