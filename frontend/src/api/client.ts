@@ -1,11 +1,14 @@
 // const DEFAULT_API_BASE_URL = "http://34.228.146.64:8080";
-const DEFAULT_API_BASE_URL = "http://34.229.81.205:8080";
+const DEFAULT_API_BASE_URL = "http://100.54.213.27:8080";
 
 export function getApiBaseUrl() {
   return process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL;
 }
 
-export function buildApiUrl(path: string, params?: Record<string, string | number | boolean | undefined | null>) {
+export function buildApiUrl(
+  path: string,
+  params?: Record<string, string | number | boolean | undefined | null>,
+) {
   const url = new URL(path, getApiBaseUrl());
 
   if (params) {
@@ -21,8 +24,12 @@ export function buildApiUrl(path: string, params?: Record<string, string | numbe
   return url.toString();
 }
 
-export async function apiRequest<T>(path: string, init?: RequestInit, params?: Record<string, string | number | boolean | undefined | null>) {
-  const response = await fetch(buildApiUrl(path, params), { 
+export async function apiRequest<T>(
+  path: string,
+  init?: RequestInit,
+  params?: Record<string, string | number | boolean | undefined | null>,
+) {
+  const response = await fetch(buildApiUrl(path, params), {
     headers: {
       Accept: "application/json",
       ...(init?.headers || {}),
