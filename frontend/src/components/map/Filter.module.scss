@@ -1,8 +1,12 @@
 .section {
     flex: 1 0 0;
     min-width: 0;
-    height: 100%;
-    min-height: 200px;
+    height: auto;
+    align-self: stretch;
+    min-height: 0;
+    // 필터 내용이 행 높이를 늘리지 않도록 오른쪽 영역의 높이를 따릅니다.
+    contain: size;
+    overflow-y: auto;
     
     display: flex;
     flex-direction: column;
