@@ -12,8 +12,22 @@ import type { CSSProperties } from "react";
 export default function StarIndexCard() {
   const latitude = useLocationStore((state) => state.latitude);
   const longitude = useLocationStore((state) => state.longitude);
+  const sido = useLocationStore((state) => state.sido);
+  const sigungu = useLocationStore((state) => state.sigungu);
+  const eupmyeondong = useLocationStore((state) => state.eupmyeondong);
   const [isLoading, setIsLoading] = useState(false);
+
   const [starIndex, setStarIndex] = useState<StarIndexResponse | null>(null);
+
+  function getRegionName(sigungu: string | null, eupmyeondong: string | null) {
+    if (!sigungu) return "위치를 확인하고 있어요.";
+
+    if (!eupmyeondong) {
+      return sigungu;
+    }
+
+    return `${sigungu} ${eupmyeondong}`;
+  }
 
   useEffect(() => {
     if (latitude === null || longitude === null) return;
@@ -71,7 +85,7 @@ export default function StarIndexCard() {
       <div className={styles.cardHeader}>
         <div>
           <p className={styles.sectionLabel}>실시간 별 보기 지수</p>
-          <h2>현재 위치: 경기도 가평군</h2>
+          <h2>현재 위치: {getRegionName(sigungu, eupmyeondong)}</h2>
         </div>
         <span>실시간</span>
       </div>
