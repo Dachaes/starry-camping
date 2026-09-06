@@ -5,12 +5,17 @@ type LocationStatus = "idle" | "loading" | "success" | "error" | "unsupported";
 type LocationStore = {
   latitude: number | null;
   longitude: number | null;
+
+  sido: string | null;
+  sigungu: string | null;
+  eupmyeondong: string | null;
+
   status: LocationStatus;
   error: string | null;
+
   requestLocation: () => void;
 };
 
-// 브라우저 위치 권한 오류 코드를 사람이 읽기 쉬운 문구로 바꿔줍니다.
 const getErrorMessage = (code: number, fallbackMessage: string) => {
   switch (code) {
     case 1:
@@ -24,24 +29,24 @@ const getErrorMessage = (code: number, fallbackMessage: string) => {
   }
 };
 
-// Zustand store: 앱 전역에서 현재 위치 상태를 공유합니다.
 export const useLocationStore = create<LocationStore>((set) => ({
   latitude: null,
   longitude: null,
+
+  sido: null,
+  sigungu: null,
+  eupmyeondong: null,
+
   status: "idle",
   error: null,
 
-  // 위치를 다시 요청하는 함수입니다.
-  // 호출하면 브라우저의 Geolocation API로 현재 위치를 가져옵니다.
   requestLocation: () => {
     if (typeof window === "undefined") {
-      // 서버 환경에서는 실행되지 않도록 방어합니다.
       set({ status: "idle", error: null });
       return;
     }
 
     if (!("geolocation" in navigator)) {
-      // 브라우저가 위치 API를 지원하지 않는 경우입니다.
       set({
         status: "unsupported",
         error: "이 브라우저는 위치 정보를 지원하지 않습니다.",
@@ -49,24 +54,58 @@ export const useLocationStore = create<LocationStore>((set) => ({
       return;
     }
 
-    // 요청이 시작되었음을 먼저 기록합니다.
-    set({ status: "loading", error: null });
+    set({
+      status: "loading",
+      error: null,
+    });
+
     console.log("[location] 위치 요청 시작");
 
     navigator.geolocation.getCurrentPosition(
-      // 성공 시: 위도/경도 값을 저장하고 콘솔에 출력합니다.
-      (position) => {
+      async (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
         const nextLocation = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
+          latitude,
+          longitude,
           status: "success" as const,
           error: null,
         };
 
         set(nextLocation);
+
         console.log("[location] 위치 요청 성공", nextLocation);
+
+        try {
+          const response = await fetch(
+            `/api/locations?latitude=${latitude}&longitude=${longitude}`,
+          );
+
+          if (!response.ok) {
+            throw new Error("지역 정보를 가져오지 못했습니다.");
+          }
+
+          const region = await response.json();
+
+          set({
+            sido: region.sido,
+            sigungu: region.sigungu,
+            eupmyeondong: region.eupmyeondong,
+          });
+
+          console.log("[location] 지역 정보 조회 성공", region);
+        } catch (error) {
+          console.error("[location] 지역 정보 조회 실패", error);
+
+          set({
+            sido: null,
+            sigungu: null,
+            eupmyeondong: null,
+          });
+        }
       },
-      // 실패 시: 에러 상태를 저장하고 콘솔에 출력합니다.
+
       (error) => {
         const nextError = {
           status: "error" as const,
@@ -74,8 +113,10 @@ export const useLocationStore = create<LocationStore>((set) => ({
         };
 
         set(nextError);
+
         console.error("[location] 위치 요청 실패", nextError);
       },
+
       {
         enableHighAccuracy: true,
         timeout: 10000,
