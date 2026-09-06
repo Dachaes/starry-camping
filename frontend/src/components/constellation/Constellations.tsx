@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import Spinner from "@/components/common/Spinner";
 import { useConstellations } from "@/hooks/use-constellations";
 
@@ -12,6 +14,7 @@ const DESCRIPTION =
   "계절별로 관측하기 좋은 별자리를 한눈에 살펴보세요.";
 const LOAD_ERROR = "별자리 도감을 불러오지 못했습니다.";
 const EMPTY_MESSAGE = "표시할 별자리가 없습니다.";
+const DEFAULT_CONSTELLATION_CODE = "AND";
 
 const SEASON_LABELS: Record<string, string> = {
   SPRING: "봄",
@@ -47,6 +50,23 @@ export default function Constellations({
   onSelect,
 }: ConstellationsProps) {
   const { data = [], isLoading, isError, error } = useConstellations();
+
+  useEffect(() => {
+    if (selectedCode || data.length === 0) {
+      return;
+    }
+
+    const defaultConstellation = data.find(
+      (constellation) =>
+        constellation.code === DEFAULT_CONSTELLATION_CODE ||
+        constellation.koreanName.includes("안드로메다") ||
+        constellation.englishName.toLowerCase() === "andromeda",
+    );
+
+    if (defaultConstellation) {
+      onSelect?.(defaultConstellation);
+    }
+  }, [data, onSelect, selectedCode]);
 
   return (
     <section className={styles.section}>

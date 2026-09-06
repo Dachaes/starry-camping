@@ -23,7 +23,7 @@ export function getNearbyWellness(lat: number, lng: number, signal?: AbortSignal
     {
       lat,
       lng,
-      radius: 5000,
+      radius: 15000,
       numOfRows: 20,
     },
   );

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { getCampings, getNearbyCampings } from "@/api/campings";
 import styles from "@/app/map/page.module.scss";
+import { getRegionCoordinates } from "@/data/regionCoordinates";
 import { useLocation } from "@/hooks/use-location";
 
 import Campsite from "./Campsite";
@@ -21,6 +22,7 @@ export default function CampingResults({
 }) {
   const [page, setPage] = useState(0);
   const { latitude, longitude, status, error, requestLocation } = useLocation();
+  const regionCoordinates = getRegionCoordinates(region);
   const hasLocation = latitude !== null && longitude !== null;
   const locationError = nearby && !hasLocation && (status === "error" || status === "unsupported");
   const { data, isPending, isFetching, isError, refetch } = useQuery({
@@ -40,7 +42,6 @@ export default function CampingResults({
       };
     },
   });
-
   return (
     <>
       <div className={styles.sectionRow}>
@@ -71,15 +72,19 @@ export default function CampingResults({
       </div>
       <div className={styles.sectionRow}>
         <TouristSpot
-          latitude={nearby ? latitude : (data?.content[0]?.mapY ?? null)}
-          longitude={nearby ? longitude : (data?.content[0]?.mapX ?? null)}
-          waiting={nearby ? !hasLocation && !locationError : isPending}
+          latitude={
+            nearby ? latitude : (regionCoordinates?.latitude ?? data?.content[0]?.mapY ?? null)
+          }
+          longitude={
+            nearby ? longitude : (regionCoordinates?.longitude ?? data?.content[0]?.mapX ?? null)
+          }
+          waiting={nearby ? !hasLocation && !locationError : !regionCoordinates && isPending}
           unavailableMessage={
             nearby
               ? "현재 위치를 확인해야 주변 관광지를 조회할 수 있습니다."
-              : "첫 번째 캠핑장의 좌표가 없어 주변 관광지를 조회할 수 없습니다."
+              : "지역 또는 첫 번째 캠핑장의 좌표가 없어 주변 관광지를 조회할 수 없습니다."
           }
-          originLabel={nearby ? "현재 위치" : (data?.content[0]?.name ?? "첫 번째 캠핑장")}
+          distanceLabel={nearby ? "현재 위치에서" : "기준 위치에서"}
         />
       </div>
     </>
