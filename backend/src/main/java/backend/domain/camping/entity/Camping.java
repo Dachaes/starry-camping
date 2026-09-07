@@ -115,10 +115,6 @@ public class Camping {
     @Column(name = "feature_nm", columnDefinition = "TEXT")
     private String featureNm;
 
-    /** 요금정보. 고캠핑 basedList 응답에는 없는 항목이라 현재는 비어 있음 */
-    @Column(name = "hprc_info", columnDefinition = "TEXT")
-    private String hprcInfo;
-
     /** 오시는 길 */
     @Column(name = "direction", columnDefinition = "TEXT")
     private String direction;
@@ -230,6 +226,18 @@ public class Camping {
 
     @Column(name = "synced_at", nullable = false)
     private LocalDateTime syncedAt;
+
+    /**
+     * 화면에 띄울 대표 이미지 하나를 고릅니다. 썸네일 우선, 없으면 대표 이미지.
+     *
+     * 고캠핑은 값이 없을 때 firstImageUrl을 빈 문자열로 내려주므로 null 검사만으로는 부족합니다.
+     * 둘 다 없으면 null을 돌려주어, 화면에서 null 하나만 보면 되도록 합니다.
+     */
+    public String getMainImageUrl() {
+        if (thumbnailUrl != null && !thumbnailUrl.isBlank()) return thumbnailUrl;
+        if (firstImageUrl != null && !firstImageUrl.isBlank()) return firstImageUrl;
+        return null;
+    }
 
     @OneToMany(mappedBy = "camping", cascade = CascadeType.ALL, orphanRemoval = false)
     @Builder.Default

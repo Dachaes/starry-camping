@@ -157,6 +157,9 @@ public record CampingDetailDto(
     @Schema(description = "썸네일 이미지 URL")
     String thumbnailUrl,
 
+    @Schema(description = "화면 표시용 이미지 URL. thumbnailUrl → firstImageUrl 순으로 고른 값이며, 둘 다 없으면 null입니다.")
+    String mainImageUrl,
+
     @Schema(description = "추가 이미지 URL 목록 (imageList API 동기화 후 제공)")
     List<String> imageUrls
 
@@ -182,10 +185,10 @@ public record CampingDetailDto(
             c.getGlampSiteCo(), c.getCaravSiteCo(), c.getAutoSiteCo(), c.getGnrlSiteCo(),
             siteBottomOf(c),
             c.getToiletCo(), c.getSwrmCo(), c.getWtrplcCo(), c.getExtshrCo(), c.getFireSensorCo(),
-            c.getGlampInnerFclty(), c.getCaravInnerFclty(), c.getPosblFcltyCl(), c.getHprcInfo(),
+            c.getGlampInnerFclty(), c.getCaravInnerFclty(), c.getPosblFcltyCl(),
             c.getClturEventAt(), c.getExprnProgrmAt(),
             c.getHvofBgnde(), c.getHvofEnddle(), c.getOperPdCl(), c.getOperDeCl(),
-            c.getFirstImageUrl(), c.getThumbnailUrl(), imageUrls
+            c.getFirstImageUrl(), c.getThumbnailUrl(), c.getMainImageUrl(), imageUrls
         );
     }
 

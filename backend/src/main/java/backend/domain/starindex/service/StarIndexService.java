@@ -245,7 +245,8 @@ public class StarIndexService {
             );
 
             ranked.add(new StarRankDto(0, c.getId(), c.getContentId(), c.getName(),
-                c.getDoNm(), c.getSigunguNm(), c.getMapY(), c.getMapX(), c.getThumbnailUrl(),
+                c.getDoNm(), c.getSigunguNm(), c.getMapY(), c.getMapX(),
+                c.getThumbnailUrl(), c.getMainImageUrl(),
                 total, grade(total),
                 kma.weather(), kma.humidity(), airFactor, lightFactor, kma.cloud(), moonFactor));
         }
@@ -257,7 +258,7 @@ public class StarIndexService {
             .forEach(r -> result.add(new StarRankDto(
                 result.size() + 1,
                 r.campingId(), r.contentId(), r.name(), r.doNm(), r.sigunguNm(),
-                r.lat(), r.lng(), r.thumbnailUrl(), r.totalScore(), r.grade(),
+                r.lat(), r.lng(), r.thumbnailUrl(), r.mainImageUrl(), r.totalScore(), r.grade(),
                 r.weather(), r.humidity(), r.airQuality(), r.lightPollution(),
                 r.cloudCover(), r.moonBrightness()
             )));

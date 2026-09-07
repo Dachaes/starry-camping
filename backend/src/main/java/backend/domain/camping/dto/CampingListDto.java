@@ -58,7 +58,10 @@ public record CampingListDto(
     String thumbnailUrl,
 
     @Schema(description = "대표 이미지 URL")
-    String firstImageUrl
+    String firstImageUrl,
+
+    @Schema(description = "화면 표시용 이미지 URL. thumbnailUrl → firstImageUrl 순으로 고른 값이며, 둘 다 없으면 null입니다.")
+    String mainImageUrl
 
 ) {
     public static CampingListDto from(Camping c) {
@@ -68,7 +71,7 @@ public record CampingListDto(
             c.getMapX(), c.getMapY(),
             c.getIndutyList(), c.getLctCl(), c.getFacilityDivNm(), c.getSbrsCl(),
             c.getAnimalCmgCl(), c.getResveCl(), c.getManageSttus(),
-            c.getThumbnailUrl(), c.getFirstImageUrl()
+            c.getThumbnailUrl(), c.getFirstImageUrl(), c.getMainImageUrl()
         );
     }
 }
