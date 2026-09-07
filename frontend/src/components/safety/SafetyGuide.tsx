@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import Spinner from "@/components/common/Spinner";
 import { useSafetyGuides } from "@/hooks/use-safety";
 
@@ -41,26 +43,64 @@ function splitContent(content: string) {
   return { intro: content.slice(0, firstStep).trim(), steps };
 }
 
-function GuideCard({ guide }: { guide: SafetyGuideItem }) {
-  const { intro, steps } = splitContent(guide.content);
+type PanelProps = {
+  label: string;
+  description: string;
+  items: SafetyGuideItem[];
+};
+
+/** 왼쪽 목록에서 고른 항목의 내용을 오른쪽에 보여줍니다. 접히지 않고 내용만 바뀝니다. */
+function GuidePanel({ label, description, items }: PanelProps) {
+  const [selectedId, setSelectedId] = useState(items[0].id);
+
+  // 데이터가 갱신되어 고른 항목이 사라지면 첫 항목으로 되돌립니다.
+  const selected = items.find((item) => item.id === selectedId) ?? items[0];
+  const { intro, steps } = splitContent(selected.content);
 
   return (
-    <li className={styles.card}>
-      <details className={styles.details}>
-        <summary className={styles.summary}>
-          <span className={styles.icon} aria-hidden="true">
-            {guide.icon ?? "🛟"}
-          </span>
+    <div className={styles.group}>
+      <div className={styles.groupHead}>
+        <h3 className={styles.groupTitle}>{label}</h3>
+        <p className={styles.groupDescription}>{description}</p>
+      </div>
 
-          <span className={styles.summaryText}>
-            <span className={styles.title}>{guide.title}</span>
-            {guide.summary ? <span className={styles.subtitle}>{guide.summary}</span> : null}
-          </span>
+      <div className={styles.groupBody}>
+        <ul className={styles.list} role="tablist" aria-label={label}>
+          {items.map((item) => {
+            const isActive = item.id === selected.id;
 
-          <span className={styles.chevron} aria-hidden="true" />
-        </summary>
+            return (
+              <li key={item.id}>
+                <button
+                  className={`${styles.listItem} ${isActive ? styles.activeItem : ""}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`guide-panel-${selected.id}`}
+                  onClick={() => setSelectedId(item.id)}
+                >
+                  <span className={styles.listIcon} aria-hidden="true">
+                    {item.icon ?? "🛟"}
+                  </span>
+                  <span className={styles.listTitle}>{item.title}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
 
-        <div className={styles.body}>
+        <div className={styles.detail} role="tabpanel" id={`guide-panel-${selected.id}`}>
+          <div className={styles.detailHead}>
+            <span className={styles.detailIcon} aria-hidden="true">
+              {selected.icon ?? "🛟"}
+            </span>
+
+            <div>
+              <p className={styles.detailTitle}>{selected.title}</p>
+              {selected.summary ? <p className={styles.detailSummary}>{selected.summary}</p> : null}
+            </div>
+          </div>
+
           {intro ? <p className={styles.intro}>{intro}</p> : null}
 
           {steps.length > 0 ? (
@@ -71,10 +111,10 @@ function GuideCard({ guide }: { guide: SafetyGuideItem }) {
             </ol>
           ) : null}
 
-          {guide.source ? <p className={styles.source}>출처 · {guide.source}</p> : null}
+          {selected.source ? <p className={styles.source}>출처 · {selected.source}</p> : null}
         </div>
-      </details>
-    </li>
+      </div>
+    </div>
   );
 }
 
@@ -104,37 +144,35 @@ export default function SafetyGuide() {
       return <p className={styles.message}>등록된 안전 가이드가 없습니다.</p>;
     }
 
-    return GROUPS.map((group) => {
-      const items = guides
-        .filter((guide) => guide.category === group.category)
-        .sort((a, b) => a.displayOrder - b.displayOrder);
+    return (
+      <div className={styles.groups}>
+        {GROUPS.map((group) => {
+          const items = guides
+            .filter((guide) => guide.category === group.category)
+            .sort((a, b) => a.displayOrder - b.displayOrder);
 
-      if (items.length === 0) {
-        return null;
-      }
+          if (items.length === 0) {
+            return null;
+          }
 
-      return (
-        <div className={styles.group} key={group.category}>
-          <div className={styles.groupHead}>
-            <h3 className={styles.groupTitle}>{group.label}</h3>
-            <p className={styles.groupDescription}>{group.description}</p>
-          </div>
-
-          <ul className={styles.list}>
-            {items.map((guide) => (
-              <GuideCard key={guide.id} guide={guide} />
-            ))}
-          </ul>
-        </div>
-      );
-    });
+          return (
+            <GuidePanel
+              key={group.category}
+              label={group.label}
+              description={group.description}
+              items={items}
+            />
+          );
+        })}
+      </div>
+    );
   };
 
   return (
     <section className={styles.section} aria-label="안전 가이드 · 행동요령">
       <div className={styles.header}>
         <h2 className={styles.sectionTitle}>안전 가이드 · 행동요령</h2>
-        <p className={styles.hint}>제목을 누르면 자세한 내용이 펼쳐집니다.</p>
+        <p className={styles.hint}>왼쪽 목록을 누르면 오른쪽 내용이 바뀝니다.</p>
       </div>
 
       {renderBody()}
