@@ -118,7 +118,6 @@ public class CampingSyncService {
             .operPdCl(i.getOperPdCl())
             .operDeCl(i.getOperDeCl())
             .featureNm(i.getFeatureNm())
-            .hprcInfo(i.getHprcInfo())
             .sbrsCl(i.getSbrsCl())
             .sbrsEtc(i.getSbrsEtc())
             .themaEnvrnCl(i.getThemaEnvrnCl())

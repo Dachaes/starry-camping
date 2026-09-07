@@ -110,7 +110,7 @@ public class Camping {
     @Column(name = "oper_de_cl", length = 100)
     private String operDeCl;
 
-    // ── 소개/요금 ──────────────────────────────────────────────────────────
+    // ── 소개 ───────────────────────────────────────────────────────────────
 
     @Column(name = "feature_nm", columnDefinition = "TEXT")
     private String featureNm;

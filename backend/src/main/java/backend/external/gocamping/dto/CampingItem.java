@@ -43,7 +43,6 @@ public class CampingItem {
     private String operDeCl;         // 운영일 (평일+주말 등)
 
     private String featureNm;        // 특징
-    private String hprcInfo;         // 요금정보 (basedList 명세에는 없음. 다른 경로로 채울 수 있어 남겨둠)
     private String sbrsCl;           // 부대시설 (전기,온수,무선인터넷,장작판매 등 쉼표 구분)
     private String sbrsEtc;          // 부대시설기타
     private String themaEnvrnCl;     // 테마환경

@@ -130,9 +130,6 @@ public record CampingDetailDto(
     @Schema(description = "주변이용가능시설")
     String posblFcltyCl,
 
-    @Schema(description = "요금정보. 고캠핑 basedList 응답에는 없는 항목이라 현재는 비어 있습니다.")
-    String hprcInfo,
-
     @Schema(description = "문화행사여부. Y=있음, N=없음")
     String clturEventAt,
 
