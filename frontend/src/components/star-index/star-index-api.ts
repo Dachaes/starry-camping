@@ -1,3 +1,5 @@
+import { buildApiUrl } from "@/api/client";
+
 export type Location = { name: string; lat: number; lng: number };
 export const DEFAULT_LOCATION: Location = {
   name: "경기도 가평군 · 대표 위치",
@@ -74,7 +76,7 @@ export type Campsite = {
 };
 
 export async function getApi<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api/v1/${path}`, {
+  const response = await fetch(buildApiUrl(`/api/v1/${path}`), {
     signal: signal
       ? AbortSignal.any([signal, AbortSignal.timeout(60000)])
       : AbortSignal.timeout(60000),

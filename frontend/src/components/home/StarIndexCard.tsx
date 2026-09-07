@@ -15,11 +15,13 @@ export default function StarIndexCard() {
   const sido = useLocationStore((state) => state.sido);
   const sigungu = useLocationStore((state) => state.sigungu);
   const eupmyeondong = useLocationStore((state) => state.eupmyeondong);
+  const regionError = useLocationStore((state) => state.regionError);
   const [isLoading, setIsLoading] = useState(false);
 
   const [starIndex, setStarIndex] = useState<StarIndexResponse | null>(null);
 
   function getRegionName(sigungu: string | null, eupmyeondong: string | null) {
+    if (regionError) return "지역명을 불러오지 못했어요.";
     if (!sigungu) return "위치를 확인하고 있어요.";
 
     if (!eupmyeondong) {
