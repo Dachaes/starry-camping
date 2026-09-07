@@ -1,14 +1,151 @@
 .section {
-    flex: 1 0 0;
-    min-height: 0;
-    width: 100%;
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 100%;
 
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
 
-    background-color: #091a36;
-    border: 1px solid #324568;
-    border-radius: 4px;
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+  padding: 16px;
+  gap: 12px;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+}
+
+.imageLoading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 20, 47, 0.85);
+}
+
+.list {
+  flex: 0 0 auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(260px * 2 / 3);
+  gap: 14px;
+  list-style: none;
+  padding: 0 0 8px;
+  margin: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.card {
+  min-width: 0;
+  height: 160px;
+  overflow: hidden;
+  background: #0c203f;
+  border: 1px solid #324568;
+  border-radius: 10px;
+}
+
+.cardLink {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  height: 100%;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background: #153052;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #8ce4c3;
+    outline-offset: -2px;
+  }
+}
+
+.thumbnail {
+  position: relative;
+  min-height: 0;
+  background: #06142f;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.cardInfo {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  gap: 3px;
+}
+
+.cardName {
+  margin: 0;
+  color: #f4f7ff;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  flex-shrink: 0;
+}
+
+.distance {
+  margin: 0;
+  color: rgba(213, 220, 237, 0.65);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  margin-top: auto;
+  min-height: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.label {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border: 1px solid rgba(62, 231, 169, 0.25);
+  border-radius: 4px;
+  background: rgba(62, 231, 169, 0.08);
+  color: #8ce4c3;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.section button {
+  padding: 6px 12px;
+  color: #f4f7ff;
+  background: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
 }

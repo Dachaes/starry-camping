@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { getHourlyWeather, type WeatherItem } from "@/api/weather";
 import styles from "@/app/page.module.scss";
 import { useLocation } from "@/hooks/use-location";
+import { useLocationStore } from "@/stores/use-location-store";
 
 type WeatherHour = {
   time: string;
@@ -14,6 +15,8 @@ type WeatherHour = {
 
 export default function WeatherForecastCard() {
   const { latitude, longitude } = useLocation();
+  const sigungu = useLocationStore((state) => state.sigungu);
+  const eupmyeondong = useLocationStore((state) => state.eupmyeondong);
 
   const [weather, setWeather] = useState<WeatherItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -48,13 +51,21 @@ export default function WeatherForecastCard() {
       temp: `${item.temperature}°`,
       rain: `${item.precipProbability}%`,
     }));
+  function getRegionName(sigungu: string | null, eupmyeondong: string | null) {
+    if (!sigungu) return "위치를 확인하고 있어요.";
 
+    if (!eupmyeondong) {
+      return sigungu;
+    }
+
+    return `${sigungu} ${eupmyeondong}`;
+  }
   return (
     <article className={`${styles.card} ${styles.forecastCard}`}>
       <div className={styles.cardHeader}>
         <div>
           <p className={styles.sectionLabel}>별 보기 날씨 예보</p>
-          <h2>가평군 상면</h2>
+          <h2>{getRegionName(sigungu, eupmyeondong)}</h2>
         </div>
         <span>더보기</span>
       </div>

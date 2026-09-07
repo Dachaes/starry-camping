@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import styles from "./Header.module.scss";
 
 const navigationItems = [
-  { href: "/campgrounds", label: "\uCEA0\uD551\uC7A5" },
   { href: "/star-index", label: "\uBCC4 \uBCF4\uAE30 \uC9C0\uC218" },
   { href: "/constellations", label: "\uBCC4\uC790\uB9AC" },
   { href: "/map", label: "\uC9C0\uB3C4" },
