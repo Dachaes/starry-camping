@@ -12,7 +12,7 @@
   flex-direction: column;
   justify-content: flex-start;
   align-items: flex-start;
-  padding: 36px 48px;
+  padding: 36px 32px;
 }
 
 .pageName {
@@ -21,10 +21,9 @@
   justify-content: flex-start;
   align-items: flex-start;
   gap: 8px;
-
-  width: 100%;
+  width: min(100%, 1280px);
   min-height: 80px;
-  margin-bottom: 12px;
+  margin: 0 auto 12px;
 }
 
 .pageTitle {
@@ -63,7 +62,9 @@
   align-items: flex-start;
   gap: 12px;
 
-  width: 100%;
+  /* 메인 페이지와 같은 폭(1280px)으로 제한하고 가운데 정렬합니다. */
+  width: min(100%, 1280px);
+  margin: 0 auto;
 }
 
 .sectionColumn {
