@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>광공해 지도 테스트</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    h2 { padding: 12px; margin: 0; background: #1a1a2e; color: white; }
+    #map { width: 100%; height: calc(100vh - 50px); }
+  </style>
+</head>
+<body>
+  <h2>광공해 지도 (Light Pollution Overlay)</h2>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // 서울 기준으로 초기화
+    var map = L.map('map').setView([37.566, 126.978], 7);
+
+    // 베이스맵: 야간 모드 (CartoDB Dark)
+    var darkBase = L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+      { attribution: '&copy; <a href="https://carto.com/">CARTO</a>', subdomains: 'abcd', maxZoom: 19 }
+    ).addTo(map);
+
+    // 광공해 오버레이 (lightpollutionmap.info 타일)
+    var lightPollution = L.tileLayer(
+      'https://www.lightpollutionmap.info/TileHandler.ashx?x={x}&y={y}&z={z}&type=viirs&year=2023',
+      { attribution: '&copy; <a href="https://www.lightpollutionmap.info/">lightpollutionmap.info</a>', opacity: 0.7, maxZoom: 12 }
+    ).addTo(map);
+
+    // 레이어 토글 컨트롤
+    L.control.layers(
+      { '야간 지도': darkBase },
+      { '광공해 레이어': lightPollution }
+    ).addTo(map);
+
+    // 불투명도 슬라이더
+    var opacityControl = L.control({ position: 'bottomleft' });
+    opacityControl.onAdd = function() {
+      var div = L.DomUtil.create('div', '');
+      div.style.cssText = 'background:white;padding:8px;border-radius:4px;';
+      div.innerHTML = '<label style="font-size:13px">광공해 불투명도: <input type="range" min="0" max="1" step="0.1" value="0.7" id="opacity" style="width:100px"></label>';
+      L.DomEvent.disableClickPropagation(div);
+      return div;
+    };
+    opacityControl.addTo(map);
+    document.getElementById('opacity').addEventListener('input', function() {
+      lightPollution.setOpacity(+this.value);
+    });
+  </script>
+</body>
+</html>
