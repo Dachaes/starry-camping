@@ -198,6 +198,7 @@
   color: rgba(213, 220, 237, 0.82);
   font-size: 13px;
   line-height: 1.7;
+  white-space: pre-line;
 }
 
 .steps {
@@ -212,6 +213,7 @@
 
   li {
     padding-left: 2px;
+    white-space: pre-line;
 
     &::marker {
       color: #facc15;
