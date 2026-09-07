@@ -10,6 +10,8 @@ public record StarRankDto(
     Double lat,
     Double lng,
     String thumbnailUrl,
+    /** 화면 표시용 이미지. thumbnailUrl → firstImageUrl 순으로 고른 값. */
+    String mainImageUrl,
     double totalScore,
     String grade,
     StarFactorDto weather,
