@@ -4,6 +4,7 @@ import backend.domain.camping.entity.Camping;
 import backend.domain.camping.entity.CampingImage;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Schema(description = "캠핑장 상세 정보. 상세화면(화면3)에서 필요한 모든 정보를 포함합니다.")
@@ -36,6 +37,9 @@ public record CampingDetailDto(
     @Schema(description = "주소2")
     String addr2,
 
+    @Schema(description = "오시는 길")
+    String direction,
+
     @Schema(description = "경도")
     Double mapX,
 
@@ -54,17 +58,20 @@ public record CampingDetailDto(
     @Schema(description = "예약URL")
     String resveUrl,
 
-    @Schema(description = "야영장구분. 쉼표 구분")
+    @Schema(description = "야영장구분(업종). 쉼표 구분", example = "일반야영장,글램핑")
     String indutyList,
 
-    @Schema(description = "입지구분. 산/숲/계곡/강/호수/해변/도심/기타")
+    @Schema(description = "입지구분. 산/숲/계곡/강/호수/해변/섬/도심", example = "계곡")
+    String lctCl,
+
+    @Schema(description = "사업주체 구분. 민간/공공", example = "민간")
     String facilityDivNm,
 
-    @Schema(description = "운영주체")
+    @Schema(description = "운영주체·관리주체. 직영/위탁", example = "직영")
     String manageDivNm,
 
-    @Schema(description = "요금정보")
-    String hprcInfo,
+    @Schema(description = "운영상태. 운영/폐업 등", example = "운영")
+    String manageSttus,
 
     @Schema(description = "부대시설. 쉼표 구분 (전기/온수/무선인터넷/장작판매/화장실/샤워실 등)")
     String sbrsCl,
@@ -96,6 +103,9 @@ public record CampingDetailDto(
     @Schema(description = "일반야영장 사이트수")
     Integer gnrlSiteCo,
 
+    @Schema(description = "사이트 바닥 재질. 개수가 1 이상인 것만 쉼표로 묶어 내려줍니다.", example = "파쇄석,데크")
+    String siteBottomCl,
+
     @Schema(description = "화장실수")
     Integer toiletCo,
 
@@ -104,6 +114,9 @@ public record CampingDetailDto(
 
     @Schema(description = "개수대수")
     Integer wtrplcCo,
+
+    @Schema(description = "소화기수")
+    Integer extshrCo,
 
     @Schema(description = "화재감지기수")
     Integer fireSensorCo,
@@ -117,17 +130,26 @@ public record CampingDetailDto(
     @Schema(description = "주변이용가능시설")
     String posblFcltyCl,
 
+    @Schema(description = "요금정보. 고캠핑 basedList 응답에는 없는 항목이라 현재는 비어 있습니다.")
+    String hprcInfo,
+
     @Schema(description = "문화행사여부. Y=있음, N=없음")
     String clturEventAt,
 
     @Schema(description = "체험프로그램여부. Y=있음, N=없음")
     String exprnProgrmAt,
 
-    @Schema(description = "성수기운영시작일")
+    @Schema(description = "휴장·휴무 기간 시작일. 성수기 운영일이 아니라 쉬는 기간입니다.")
     String hvofBgnde,
 
-    @Schema(description = "성수기운영종료일")
+    @Schema(description = "휴장·휴무 기간 종료일")
     String hvofEnddle,
+
+    @Schema(description = "운영기간. 쉼표 구분", example = "봄,여름,가을,겨울")
+    String operPdCl,
+
+    @Schema(description = "운영일", example = "평일+주말")
+    String operDeCl,
 
     @Schema(description = "대표 이미지 URL")
     String firstImageUrl,
@@ -139,6 +161,9 @@ public record CampingDetailDto(
     List<String> imageUrls
 
 ) {
+    /** 사이트 바닥 재질 라벨 순서. 고캠핑 siteBottomCl1~5 순서와 같습니다. */
+    private static final String[] SITE_BOTTOM_LABELS = {"잔디", "파쇄석", "데크", "자갈", "맨흙"};
+
     public static CampingDetailDto from(Camping c) {
         List<String> imageUrls = c.getImages().stream()
             .map(CampingImage::getImageUrl)
@@ -147,17 +172,35 @@ public record CampingDetailDto(
 
         return new CampingDetailDto(
             c.getContentId(), c.getName(), c.getLineIntro(), c.getIntro(), c.getFeatureNm(),
-            c.getDoNm(), c.getSigunguNm(), c.getAddr1(), c.getAddr2(),
+            c.getDoNm(), c.getSigunguNm(), c.getAddr1(), c.getAddr2(), c.getDirection(),
             c.getMapX(), c.getMapY(), c.getTel(), c.getHomepage(),
-            c.getResveCl(), c.getResveUrl(), c.getIndutyList(), c.getFacilityDivNm(),
-            c.getManageDivNm(), c.getHprcInfo(), c.getSbrsCl(), c.getSbrsEtc(),
+            c.getResveCl(), c.getResveUrl(),
+            c.getIndutyList(), c.getLctCl(), c.getFacilityDivNm(),
+            c.getManageDivNm(), c.getManageSttus(),
+            c.getSbrsCl(), c.getSbrsEtc(),
             c.getThemaEnvrnCl(), c.getEqpmnLendCl(), c.getAnimalCmgCl(), c.getBrazierCl(),
             c.getGlampSiteCo(), c.getCaravSiteCo(), c.getAutoSiteCo(), c.getGnrlSiteCo(),
-            c.getToiletCo(), c.getSwrmCo(), c.getWtrplcCo(), c.getFireSensorCo(),
-            c.getGlampInnerFclty(), c.getCaravInnerFclty(), c.getPosblFcltyCl(),
+            siteBottomOf(c),
+            c.getToiletCo(), c.getSwrmCo(), c.getWtrplcCo(), c.getExtshrCo(), c.getFireSensorCo(),
+            c.getGlampInnerFclty(), c.getCaravInnerFclty(), c.getPosblFcltyCl(), c.getHprcInfo(),
             c.getClturEventAt(), c.getExprnProgrmAt(),
-            c.getHvofBgnde(), c.getHvofEnddle(),
+            c.getHvofBgnde(), c.getHvofEnddle(), c.getOperPdCl(), c.getOperDeCl(),
             c.getFirstImageUrl(), c.getThumbnailUrl(), imageUrls
         );
+    }
+
+    /** 바닥 재질별 개수를 "파쇄석,데크" 같은 라벨 문자열로 묶습니다. 전부 0이면 null. */
+    private static String siteBottomOf(Camping c) {
+        Integer[] counts = {
+            c.getSiteGrassCo(), c.getSiteCrushedStoneCo(), c.getSiteDeckCo(),
+            c.getSiteGravelCo(), c.getSiteSoilCo()
+        };
+
+        List<String> labels = new ArrayList<>();
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] != null && counts[i] > 0) labels.add(SITE_BOTTOM_LABELS[i]);
+        }
+
+        return labels.isEmpty() ? null : String.join(",", labels);
     }
 }
