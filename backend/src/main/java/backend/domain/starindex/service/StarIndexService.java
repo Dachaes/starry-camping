@@ -10,6 +10,7 @@ import backend.domain.moon.repository.MoonPhaseRepository;
 import backend.domain.starindex.dto.StarFactorDto;
 import backend.domain.starindex.dto.StarIndexDto;
 import backend.domain.starindex.dto.StarRankDto;
+import backend.domain.starindex.dto.StarScoreDto;
 import backend.domain.weather.dto.StarWeatherFactorDto;
 import backend.domain.weather.service.WeatherService;
 import backend.external.openmeteo.OpenMeteoClient;
@@ -147,6 +148,106 @@ public class StarIndexService {
         } catch (Exception e) {
             log.error("[StarIndex] 대기질 격자 갱신 실패 [{},{}]: {}", lat, lng, e.getMessage());
         }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // 지정한 캠핑장 목록의 별보기 지수 (필터 검색용)
+    // ═══════════════════════════════════════════════════════════════
+
+    /**
+     * 주어진 캠핑장들의 별보기 지수를 계산해 campingId → 점수로 돌려줍니다.
+     *
+     * topLocations와 같은 2단계 퍼널을 씁니다.
+     *   1단계: 빛공해+달밝기(둘 다 DB)로 점수를 매겨 상위 stage1Limit개만 남김
+     *   2단계: 남은 대상만 0.5° 격자로 묶어 날씨·대기질 API 호출 (Redis 1시간 캐시)
+     *
+     * 1단계에서 잘린 캠핑장은 결과 Map에 담기지 않습니다. 별보기 지수 정렬·하한 필터에
+     * 쓰이는 값이라, 점수가 낮아 어차피 화면에 안 나올 대상까지 API를 부르지 않기 위함입니다.
+     */
+    public Map<Long, StarScoreDto> scoreCampings(List<Camping> campings, int stage1Limit) {
+        List<Camping> targets = campings.stream()
+            .filter(c -> c.getMapY() != null && c.getMapX() != null)
+            .toList();
+
+        if (targets.isEmpty()) return Map.of();
+
+        Map<String, Short> bortleMap = lightPollutionRepository.findAll().stream()
+            .filter(l -> l.getBortle() != null)
+            .collect(Collectors.toMap(l -> l.getNx() + "_" + l.getNy(), LightPollution::getBortle, (a, b) -> a));
+
+        int moonIllum = moonPhaseRepository.findById(LocalDate.now())
+            .map(mp -> (int) mp.getIllumination()).orElse(50);
+        int moonScore = 100 - moonIllum;
+
+        record Candidate(Camping camping, int lightScore, String kmaKey) {}
+
+        // ── 1단계: DB 값만으로 후보 압축 (외부 API 호출 0회) ──────────
+        List<Candidate> candidates = targets.parallelStream()
+            .map(c -> {
+                int[] g = GeoUtil.latLngToNxNy(c.getMapY(), c.getMapX());
+                int nx = Math.round((float) g[0] / 3) * 3;
+                int ny = Math.round((float) g[1] / 3) * 3;
+                Short bortle = bortleMap.get(nx + "_" + ny);
+                if (bortle == null) bortle = nearestBortle(bortleMap, nx, ny);
+                int bortleVal = bortle != null ? bortle : 9;
+                int lightScore = (int) Math.round((9.0 - bortleVal) / 8.0 * 100.0);
+                return new Candidate(c, lightScore, nx + "_" + ny);
+            })
+            .sorted(Comparator.comparingInt(Candidate::lightScore).reversed())
+            .limit(Math.max(1, stage1Limit))
+            .toList();
+
+        // ── 2단계: 유니크 격자별로만 외부 조회 ────────────────────────
+        Map<String, double[]> kmaGridCoords = new HashMap<>();
+        for (Candidate cd : candidates) {
+            kmaGridCoords.putIfAbsent(cd.kmaKey(),
+                new double[]{cd.camping().getMapY(), cd.camping().getMapX()});
+        }
+        Map<String, List<StarWeatherFactorDto>> kmaMap = new ConcurrentHashMap<>();
+        CompletableFuture.allOf(kmaGridCoords.entrySet().stream()
+            .map(e -> CompletableFuture.runAsync(() -> {
+                try {
+                    kmaMap.put(e.getKey(), weatherService.getCachedStarFactors(e.getValue()[0], e.getValue()[1]));
+                } catch (Exception ex) {
+                    log.warn("[StarIndex] KMA 조회 실패 [{}]: {}", e.getKey(), ex.getMessage());
+                }
+            }))
+            .toArray(CompletableFuture[]::new)).join();
+
+        Map<GridKey, double[]> uniqueAirGrids = candidates.stream()
+            .collect(Collectors.toMap(
+                cd -> toGrid(cd.camping().getMapY(), cd.camping().getMapX()),
+                cd -> new double[]{gridRound(cd.camping().getMapY()), gridRound(cd.camping().getMapX())},
+                (a, b) -> a
+            ));
+        Map<GridKey, JsonNode> airMap = new ConcurrentHashMap<>();
+        CompletableFuture.allOf(uniqueAirGrids.entrySet().stream()
+            .map(e -> CompletableFuture.runAsync(() ->
+                airMap.put(e.getKey(), fetchAirCached(e.getValue()[0], e.getValue()[1]))))
+            .toArray(CompletableFuture[]::new)).join();
+
+        log.info("[StarIndex] 필터 검색 점수 계산: 대상 {}개(전체 {}개), KMA {}개 격자, 대기질 {}개 격자",
+            candidates.size(), targets.size(), kmaGridCoords.size(), uniqueAirGrids.size());
+
+        Map<Long, StarScoreDto> result = new HashMap<>();
+        for (Candidate cd : candidates) {
+            Camping c = cd.camping();
+            KmaFactorResult kma = calcKmaFactors(kmaMap.get(cd.kmaKey()));
+            StarFactorDto airFactor = calcAirQuality(airMap.get(toGrid(c.getMapY(), c.getMapX())));
+
+            double total = round1(
+                kma.weather().score()  * W_WEATHER +
+                kma.humidity().score() * W_HUMIDITY +
+                airFactor.score()      * W_AIR +
+                cd.lightScore()        * W_LIGHT +
+                kma.cloud().score()    * W_CLOUD +
+                moonScore              * W_MOON
+            );
+
+            result.put(c.getId(), new StarScoreDto(total, grade(total)));
+        }
+
+        return result;
     }
 
     // ═══════════════════════════════════════════════════════════════

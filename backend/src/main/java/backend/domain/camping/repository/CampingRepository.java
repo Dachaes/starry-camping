@@ -52,6 +52,28 @@ public interface CampingRepository extends JpaRepository<Camping, Long> {
         @Param("minLng") double minLng, @Param("maxLng") double maxLng
     );
 
+    /**
+     * 필터 검색 1차 조회. DB에서 값싸게 거를 수 있는 조건만 겁니다.
+     *
+     * 야영장구분(OR)·부대시설(AND)은 쉼표 문자열이라 개수가 가변이고,
+     * 정확한 거리는 Haversine이 필요해서 서비스에서 걸러냅니다.
+     * 좌표 조건은 바운딩박스라 1차 필터일 뿐이며, 반경 밖도 일부 들어옵니다.
+     */
+    @Query("SELECT c FROM Camping c WHERE " +
+        "(:doNm IS NULL OR c.doNm = :doNm) AND " +
+        "(:sigunguNm IS NULL OR c.sigunguNm = :sigunguNm) AND " +
+        "(:keyword IS NULL OR c.name LIKE %:keyword% OR c.addr1 LIKE %:keyword%) AND " +
+        "(:minLat IS NULL OR (c.mapY IS NOT NULL AND c.mapX IS NOT NULL AND " +
+        "  c.mapY BETWEEN :minLat AND :maxLat AND c.mapX BETWEEN :minLng AND :maxLng)) AND " +
+        OPERATING)
+    List<Camping> findForFilter(
+        @Param("doNm") String doNm,
+        @Param("sigunguNm") String sigunguNm,
+        @Param("keyword") String keyword,
+        @Param("minLat") Double minLat, @Param("maxLat") Double maxLat,
+        @Param("minLng") Double minLng, @Param("maxLng") Double maxLng
+    );
+
     // 상세 조회는 폐업 여부와 무관하게 열어둡니다. (링크로 직접 들어온 경우 404 대신 정보를 보여주고,
     // 폐업 표시는 manageSttus 값으로 화면에서 처리합니다.)
     @Query("SELECT c FROM Camping c LEFT JOIN FETCH c.images WHERE c.id = :id")
