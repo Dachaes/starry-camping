@@ -16,6 +16,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -96,7 +98,7 @@ public class CampingSyncService {
             .name(coalesce(i.getFacltNm(), i.getContentId()))
             .lineIntro(i.getLineIntro())
             .intro(i.getIntro())
-            .doNm(i.getDoNm())
+            .doNm(normalizeDoNm(i.getDoNm(), i.getSigunguNm()))
             .sigunguNm(i.getSigunguNm())
             .addr1(i.getAddr1())
             .addr2(i.getAddr2())
@@ -152,6 +154,59 @@ public class CampingSyncService {
         if (existingId != null) b.id(existingId); // id 설정 → JPA merge (UPDATE)
 
         return b.build();
+    }
+
+    // ── 도 이름 정규화 ─────────────────────────────────────────────────────
+
+    /**
+     * 고캠핑이 같은 지역을 여러 이름으로 내려주어 지역 필터가 어긋나는 것을 막습니다.
+     *
+     * 2026-09-07 전체 동기화 기준 관측된 문제:
+     *   - "강원도"(343건)와 "강원특별자치도"(215건)가 따로 저장됨
+     *   - "전라북도"(86건)와 "전북특별자치도"(42건)가 따로 저장됨
+     *   - "전남광주통합특별시"(270건) 한 이름에 광주광역시와 전라남도가 섞여 있음
+     *
+     * 현행 정식 명칭(특별자치도)으로 통일합니다.
+     */
+    private static final Map<String, String> DO_NM_ALIAS = Map.of(
+        "강원도", "강원특별자치도",
+        "전라북도", "전북특별자치도"
+    );
+
+    /** "전남광주통합특별시" 안에서 이 시군구들만 광주광역시입니다. 나머지는 전라남도. */
+    private static final Set<String> GWANGJU_SIGUNGU =
+        Set.of("동구", "서구", "남구", "북구", "광산구");
+
+    private static final String MERGED_JN_GJ = "전남광주통합특별시";
+
+    /** 표준 도 이름. 여기 없는 값이 오면 고캠핑이 새 이름을 쓰기 시작한 것이므로 경고합니다. */
+    private static final Set<String> KNOWN_DO_NM = Set.of(
+        "서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", "대전광역시",
+        "울산광역시", "세종특별자치시", "경기도", "강원특별자치도", "충청북도", "충청남도",
+        "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도"
+    );
+
+    /** 같은 값으로 로그가 도배되지 않도록, 처음 본 이름만 한 번 경고합니다. */
+    private static final Set<String> WARNED_DO_NM = ConcurrentHashMap.newKeySet();
+
+    private String normalizeDoNm(String doNm, String sigunguNm) {
+        if (doNm == null || doNm.isBlank()) return doNm;
+
+        String normalized = doNm.trim();
+
+        if (MERGED_JN_GJ.equals(normalized)) {
+            normalized = GWANGJU_SIGUNGU.contains(sigunguNm != null ? sigunguNm.trim() : "")
+                ? "광주광역시"
+                : "전라남도";
+        } else {
+            normalized = DO_NM_ALIAS.getOrDefault(normalized, normalized);
+        }
+
+        if (!KNOWN_DO_NM.contains(normalized) && WARNED_DO_NM.add(normalized)) {
+            log.warn("[고캠핑] 표준 목록에 없는 도 이름입니다. 지역 필터에서 누락될 수 있습니다: {}", normalized);
+        }
+
+        return normalized;
     }
 
     private String coalesce(String s, String fallback) {
