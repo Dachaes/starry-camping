@@ -1,24 +1,28 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import CampingResults from "@/components/map/CampingResults";
 
 import styles from "./page.module.scss";
 
-type MapPageProps = {
-  searchParams: Promise<{
-    region?: string | string[];
-    type?: string | string[];
-    radius?: string | string[];
-  }>;
-};
-
-function getFirstValue(value: string | string[] | undefined) {
-  return (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
+function getFirstValue(value: string | null) {
+  return value?.trim() || undefined;
 }
 
-export default async function MapPage({ searchParams }: MapPageProps) {
-  const params = await searchParams;
-  const region = getFirstValue(params.region);
-  const type = getFirstValue(params.type);
-  const radiusValue = Number(getFirstValue(params.radius));
+export default function MapPage() {
+  return (
+    <Suspense fallback={null}>
+      <MapContent />
+    </Suspense>
+  );
+}
+
+function MapContent() {
+  const searchParams = useSearchParams();
+  const region = getFirstValue(searchParams.get("region"));
+  const type = getFirstValue(searchParams.get("type"));
+  const radiusValue = Number(getFirstValue(searchParams.get("radius")));
   const radius = Number.isFinite(radiusValue) && radiusValue > 0 ? radiusValue : undefined;
 
   return (
@@ -29,9 +33,9 @@ export default async function MapPage({ searchParams }: MapPageProps) {
       </div>
       <div className={styles.contents}>
         <CampingResults
-          key={`${region ?? "all"}-${Object.keys(params).length === 0}`}
+          key={`${region ?? "all"}-${searchParams.size === 0}`}
           region={region}
-          nearby={Object.keys(params).length === 0}
+          nearby={searchParams.size === 0}
         />
       </div>
     </section>
