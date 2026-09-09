@@ -22,17 +22,17 @@ public class CampingService {
 
     private final CampingRepository campingRepository;
 
-    /** 캠핑장 목록 조회 (지역 필터 지원) */
+    /** 캠핑장 목록 조회 (지역 필터 지원). 폐업 캠핑장은 제외됩니다. */
     public Page<CampingListDto> list(String doNm, String sigunguNm, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("name"));
         Page<Camping> result;
 
         if (doNm != null && sigunguNm != null) {
-            result = campingRepository.findByDoNmAndSigunguNm(doNm, sigunguNm, pageable);
+            result = campingRepository.findOperatingByDoNmAndSigunguNm(doNm, sigunguNm, pageable);
         } else if (doNm != null) {
-            result = campingRepository.findByDoNm(doNm, pageable);
+            result = campingRepository.findOperatingByDoNm(doNm, pageable);
         } else {
-            result = campingRepository.findAll(pageable);
+            result = campingRepository.findAllOperating(pageable);
         }
 
         return result.map(CampingListDto::from);

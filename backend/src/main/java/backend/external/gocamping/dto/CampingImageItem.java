@@ -8,7 +8,9 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CampingImageItem {
     private String contentId;
+    private String serialnum;    // 이미지 일련번호
     private String imageUrl;
     private String thumbnailUrl;
     private String createdtime;
+    private String modifiedtime;
 }

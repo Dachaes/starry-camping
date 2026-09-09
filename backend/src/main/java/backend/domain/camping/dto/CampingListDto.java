@@ -33,10 +33,13 @@ public record CampingListDto(
     @Schema(description = "위도 (mapY). 지도 마커 표시에 사용", example = "37.7734")
     Double mapY,
 
-    @Schema(description = "야영장구분. 쉼표로 여러 타입 가능. 일반야영장/자동차야영장/글램핑/카라반", example = "일반야영장,글램핑")
+    @Schema(description = "야영장구분(업종). 쉼표로 여러 타입 가능. 일반야영장/자동차야영장/글램핑/카라반", example = "일반야영장,글램핑")
     String indutyList,
 
-    @Schema(description = "입지구분. 산/숲/계곡/강/호수/해변/도심/기타", example = "계곡")
+    @Schema(description = "입지구분. 산/숲/계곡/강/호수/해변/섬/도심", example = "계곡")
+    String lctCl,
+
+    @Schema(description = "사업주체 구분. 민간/공공", example = "민간")
     String facilityDivNm,
 
     @Schema(description = "부대시설. 쉼표 구분. 전기/온수/무선인터넷/장작판매/화장실/샤워실 등", example = "전기,온수,무선인터넷")
@@ -48,8 +51,17 @@ public record CampingListDto(
     @Schema(description = "예약구분. 없음/전화+인터넷/인터넷/전화", example = "인터넷")
     String resveCl,
 
+    @Schema(description = "운영상태. 운영/휴장. 휴장도 목록에 포함되므로 화면에서 배지로 구분하세요.", example = "운영")
+    String manageSttus,
+
     @Schema(description = "썸네일 이미지 URL")
-    String thumbnailUrl
+    String thumbnailUrl,
+
+    @Schema(description = "대표 이미지 URL")
+    String firstImageUrl,
+
+    @Schema(description = "화면 표시용 이미지 URL. thumbnailUrl → firstImageUrl 순으로 고른 값이며, 둘 다 없으면 null입니다.")
+    String mainImageUrl
 
 ) {
     public static CampingListDto from(Camping c) {
@@ -57,8 +69,9 @@ public record CampingListDto(
             c.getId(), c.getContentId(), c.getName(), c.getLineIntro(),
             c.getDoNm(), c.getSigunguNm(), c.getAddr1(),
             c.getMapX(), c.getMapY(),
-            c.getIndutyList(), c.getFacilityDivNm(), c.getSbrsCl(),
-            c.getAnimalCmgCl(), c.getResveCl(), c.getThumbnailUrl()
+            c.getIndutyList(), c.getLctCl(), c.getFacilityDivNm(), c.getSbrsCl(),
+            c.getAnimalCmgCl(), c.getResveCl(), c.getManageSttus(),
+            c.getThumbnailUrl(), c.getFirstImageUrl(), c.getMainImageUrl()
         );
     }
 }

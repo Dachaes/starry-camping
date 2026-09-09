@@ -12,6 +12,8 @@ services:
 
   postgres:
     image: postgres:16
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: starry_camping
       POSTGRES_USER: ${DB_USER}

@@ -16,8 +16,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
-      <body>
+    // KakaoTalk's in-app browser injects safe-area attributes and styles before hydration.
+    // Only tolerate differences on these two host elements; descendants remain checked.
+    <html lang="ko" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <Providers>
           <Header />
           <main className="app-main">{children}</main>

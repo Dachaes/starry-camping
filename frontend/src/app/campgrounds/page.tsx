@@ -1,16 +1,24 @@
+"use client";
+
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 import CampgroundDetail from "@/components/campground/CampgroundDetail";
 
 import styles from "./page.module.scss";
 
-type CampgroundsPageProps = {
-  searchParams: Promise<{ id?: string | string[] }>;
-};
+export default function CampgroundsPage() {
+  return (
+    <Suspense fallback={null}>
+      <CampgroundsContent />
+    </Suspense>
+  );
+}
 
-export default async function CampgroundsPage({ searchParams }: CampgroundsPageProps) {
-  const params = await searchParams;
-  const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
+function CampgroundsContent() {
+  const searchParams = useSearchParams();
+  const rawId = searchParams.get("id");
   const id = Number(rawId);
   const validId = Number.isSafeInteger(id) && id > 0;
 

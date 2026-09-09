@@ -9,6 +9,7 @@ type LocationStore = {
   sido: string | null;
   sigungu: string | null;
   eupmyeondong: string | null;
+  regionError: string | null;
 
   status: LocationStatus;
   error: string | null;
@@ -36,6 +37,7 @@ export const useLocationStore = create<LocationStore>((set) => ({
   sido: null,
   sigungu: null,
   eupmyeondong: null,
+  regionError: null,
 
   status: "idle",
   error: null,
@@ -57,6 +59,10 @@ export const useLocationStore = create<LocationStore>((set) => ({
     set({
       status: "loading",
       error: null,
+      regionError: null,
+      sido: null,
+      sigungu: null,
+      eupmyeondong: null,
     });
 
     console.log("[location] 위치 요청 시작");
@@ -83,7 +89,12 @@ export const useLocationStore = create<LocationStore>((set) => ({
           );
 
           if (!response.ok) {
-            throw new Error("지역 정보를 가져오지 못했습니다.");
+            const body = await response.json().catch(() => null);
+            throw new Error(
+              typeof body?.message === "string"
+                ? body.message
+                : `지역 정보를 가져오지 못했습니다. (HTTP ${response.status})`,
+            );
           }
 
           const region = await response.json();
@@ -92,13 +103,14 @@ export const useLocationStore = create<LocationStore>((set) => ({
             sido: region.sido,
             sigungu: region.sigungu,
             eupmyeondong: region.eupmyeondong,
+            regionError: null,
           });
 
           console.log("[location] 지역 정보 조회 성공", region);
         } catch (error) {
-          console.error("[location] 지역 정보 조회 실패", error);
-
           set({
+            regionError:
+              error instanceof Error ? error.message : "지역 정보를 가져오지 못했습니다.",
             sido: null,
             sigungu: null,
             eupmyeondong: null,
