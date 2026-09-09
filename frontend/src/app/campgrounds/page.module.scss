@@ -1,0 +1,67 @@
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 32px;
+
+  color: hsla(216, 20%, 95%, 0.85);
+  background:
+    radial-gradient(circle at 20% 20%, rgb(50 86 160 / 30%), transparent 34%),
+    radial-gradient(circle at 80% 10%, rgb(180 108 41 / 20%), transparent 28%), #070b16;
+}
+
+/* 메인·안전 페이지와 같은 폭 */
+.contents {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  width: min(100%, 1280px);
+  margin: 0 auto;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  width: min(100%, 1280px);
+  min-height: 320px;
+  padding: 24px;
+
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+}
+
+.stateText {
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 14px;
+  text-align: center;
+}
+
+.stateLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+
+  background-color: #3b82f6;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: #2f6fdc;
+  }
+}

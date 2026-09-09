@@ -1,0 +1,37 @@
+"use client";
+
+import styles from "@/app/campgrounds/page.module.scss";
+import CampgroundHero from "@/components/campground/CampgroundHero";
+import Spinner from "@/components/common/Spinner";
+import { useCampingDetail } from "@/hooks/use-camping-detail";
+
+export default function CampgroundDetail({ campingId }: { campingId: number }) {
+  const { data, isPending, isError, error, fetchStatus } = useCampingDetail(campingId);
+
+  // fetchStatus가 fetching이 아닌 pending은 더 진행되지 않는 상태.
+  // 오프라인 판정으로 재시도가 paused 되거나 요청이 취소된 경우가 여기 해당.
+  // 그냥 두면 없는 id로 들어왔을 때 스피너만 무한정 돎
+  const stalled = isPending && fetchStatus !== "fetching";
+
+  if (isPending && !stalled) {
+    return (
+      <div className={styles.state}>
+        <Spinner label="캠핑장 정보를 불러오는 중" />
+      </div>
+    );
+  }
+
+  if (isError || stalled || !data) {
+    return (
+      <p className={styles.state}>
+        {error instanceof Error ? error.message : "캠핑장 정보를 불러오지 못했습니다."}
+      </p>
+    );
+  }
+
+  return (
+    <div className={styles.contents}>
+      <CampgroundHero camping={data} />
+    </div>
+  );
+}
