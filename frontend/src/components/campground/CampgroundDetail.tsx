@@ -2,6 +2,8 @@
 
 import styles from "@/app/campgrounds/page.module.scss";
 import CampgroundHero from "@/components/campground/CampgroundHero";
+import CampgroundIntro from "@/components/campground/CampgroundIntro";
+import CampgroundLocation from "@/components/campground/CampgroundLocation";
 import CampgroundStarIndex from "@/components/campground/CampgroundStarIndex";
 import CampgroundTips from "@/components/campground/CampgroundTips";
 import Spinner from "@/components/common/Spinner";
@@ -38,6 +40,18 @@ export default function CampgroundDetail({ campingId }: { campingId: number }) {
       <div className={styles.sectionRow}>
         <CampgroundStarIndex latitude={data.mapY} longitude={data.mapX} />
         <CampgroundTips lctCl={data.lctCl} latitude={data.mapY} longitude={data.mapX} />
+      </div>
+
+      <div className={styles.sectionRow}>
+        <CampgroundIntro camping={data} />
+        <CampgroundLocation
+          name={data.name}
+          addr1={data.addr1}
+          addr2={data.addr2}
+          direction={data.direction}
+          latitude={data.mapY}
+          longitude={data.mapX}
+        />
       </div>
     </div>
   );
