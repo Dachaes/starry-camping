@@ -47,22 +47,24 @@
   border-radius: 999px;
 }
 
+/* 세로로만 길어져서 두 칸으로. 값이 긴 항목은 알아서 줄바꿈 */
 .rows {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 16px;
 }
 
 .row {
   display: flex;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
 
   font-size: 13px;
   line-height: 1.5;
 }
 
 .rowLabel {
-  flex: 0 0 74px;
+  flex: 0 0 62px;
   color: rgb(213 220 237 / 56%);
 }
 
@@ -70,6 +72,69 @@
   flex: 1 0 0;
   min-width: 0;
   color: rgb(213 220 237 / 88%);
+}
+
+/* 부대시설. 필수 4종은 없어도 자리를 두고, 나머지는 있을 때만 같은 타일로 */
+.facilities {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.facilitiesLabel {
+  color: rgb(213 220 237 / 56%);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 개수가 4~10개로 제각각이라 항상 한 줄에 나눠 넣는다 */
+.tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 9px 3px;
+
+  background-color: rgb(6 20 47 / 70%);
+  border: 1px solid #324568;
+  border-radius: 6px;
+}
+
+.tileIcon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.tileName {
+  min-width: 0;
+
+  color: rgb(213 220 237 / 88%);
+  font-size: 10.5px;
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 없는 시설은 글자 대신 흐림으로 */
+.tileOff {
+  .tileIcon {
+    opacity: 0.28;
+  }
+
+  .tileName {
+    color: rgb(213 220 237 / 28%);
+  }
 }
 
 /* 소개글은 길어질 수 있어 여기서만 스크롤 */
