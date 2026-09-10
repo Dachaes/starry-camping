@@ -1,0 +1,238 @@
+.section {
+  flex: 1.9 0 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.title {
+  color: #f4f7ff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.moreLink {
+  flex: none;
+  color: rgb(213 220 237 / 72%);
+  font-size: 12px;
+  white-space: nowrap;
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+.message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 150px;
+  padding: 12px;
+
+  color: rgb(213 220 237 / 72%);
+  font-size: 13px;
+  text-align: center;
+}
+
+.body {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+/* ── 270도 아크 게이지 ── */
+.gauge {
+  flex: 0 0 210px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: 10px;
+
+  background-color: rgb(6 20 47 / 70%);
+  border: 1px solid #324568;
+  border-radius: 6px;
+}
+
+.arcWrap {
+  position: relative;
+  width: 100%;
+  max-width: 152px;
+}
+
+.arc {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.arcTrack {
+  fill: none;
+  stroke: rgb(50 69 104 / 45%);
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+
+.arcFill {
+  fill: none;
+  stroke-width: 13;
+  stroke-linecap: round;
+  transition: stroke-dasharray 500ms ease;
+}
+
+/* 아크 안쪽 가운데 */
+.gaugeText {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+}
+
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+
+  strong {
+    color: #f4f7ff;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  span {
+    color: rgb(213 220 237 / 72%);
+    font-size: 14px;
+  }
+}
+
+.grade {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.gaugeNote {
+  color: rgb(213 220 237 / 56%);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ── 오른쪽 카드 3개 ── */
+.cards {
+  flex: 1 0 0;
+  min-width: 0;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 10px;
+
+  background-color: rgb(6 20 47 / 70%);
+  border: 1px solid #324568;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.cardTitle {
+  color: rgb(213 220 237 / 56%);
+  font-size: 12px;
+}
+
+/* star-index 페이지 지표 카드와 같은 아이콘 표현 */
+.cardIcon {
+  display: block;
+  height: 38px;
+  color: #86caff;
+  font-size: 28px;
+  line-height: 38px;
+  text-shadow: 0 0 18px #62a9ff50;
+}
+
+.cardValue {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+
+  color: #f4f7ff;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.cardEmoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.cardUnit {
+  color: rgb(213 220 237 / 72%);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cardSub {
+  color: rgb(213 220 237 / 82%);
+  font-size: 12px;
+}
+
+.cardRule {
+  width: 72%;
+  height: 3px;
+  margin: 10px 0 4px;
+
+  background: linear-gradient(90deg, #34d3af, #539ff2 65%, #8c65ee);
+  border-radius: 8px;
+  opacity: 0.8;
+}
+
+.cardFoot {
+  color: rgb(213 220 237 / 50%);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1100px) {
+  .body {
+    flex-direction: column;
+  }
+
+  .gauge {
+    flex: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

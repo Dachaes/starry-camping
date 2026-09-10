@@ -1,0 +1,127 @@
+.section {
+  flex: 1 0 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px;
+
+  background-color: #091a36;
+  border: 1px solid #324568;
+  border-radius: 4px;
+}
+
+.title {
+  color: #f4f7ff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 안전 페이지 탭과 같은 표현 */
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+
+  background-color: rgb(6 20 47 / 70%);
+  border: 1px solid #324568;
+  border-radius: 6px;
+}
+
+.tab {
+  flex: 1 0 0;
+  min-height: 28px;
+  padding: 0 10px;
+
+  color: rgb(213 220 237 / 72%);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #ffffff;
+    background-color: rgb(121 145 207 / 14%);
+    outline: none;
+  }
+}
+
+.activeTab {
+  color: #ffffff;
+  background-color: #324568;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #324568;
+  }
+}
+
+/*
+ * 높이는 옆의 별 보기 지수 카드가 정한다.
+ * 목록이 남은 공간을 채우고 넘치면 여기서만 스크롤 → 탭을 바꿔도 카드 높이가 안 변함
+ */
+.list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 2px;
+  list-style: none;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgb(50 69 104 / 90%);
+    border-radius: 999px;
+  }
+}
+
+.item {
+  position: relative;
+  flex: none;
+  padding: 7px 12px 7px 24px;
+
+  color: rgb(213 220 237 / 82%);
+  font-size: 13px;
+  line-height: 1.5;
+
+  background-color: rgb(6 20 47 / 70%);
+  border: 1px solid #324568;
+  border-radius: 6px;
+
+  /* 앞의 작은 별 표시 */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 11px;
+
+    width: 6px;
+    height: 6px;
+
+    background-color: #539ff2;
+    border-radius: 50%;
+  }
+}
+
+/* 오늘 조건에서 뽑은 팁은 노란 점으로 구분 */
+.tonight {
+  &::before {
+    background-color: #facc15;
+  }
+}
