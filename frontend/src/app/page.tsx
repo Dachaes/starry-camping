@@ -1,6 +1,6 @@
 import CampsiteRecommendations from "@/components/home/CampsiteRecommendations";
 import HeroSection from "@/components/home/HeroSection";
-import { campsiteRecommendations, mapMarkers } from "@/components/home/home-data";
+import { campsiteRecommendations } from "@/components/home/home-data";
 import LightPollutionMap from "@/components/home/LightPollutionMap";
 import StarIndexCard from "@/components/home/StarIndexCard";
 import WeatherForecastCard from "@/components/home/WeatherForecastCard";
@@ -18,7 +18,7 @@ export default function Home() {
           <WeatherForecastCard />
         </div>
 
-        <LightPollutionMap markers={mapMarkers} />
+        <LightPollutionMap />
       </section>
 
       <CampsiteRecommendations campsites={campsiteRecommendations} />

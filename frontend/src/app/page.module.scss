@@ -432,6 +432,13 @@
     radial-gradient(circle at 68% 40%, rgba(42, 174, 255, 0.6), transparent 16%), #06142f;
 }
 
+.lightPollutionLeafletMap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .koreaShape {
   position: absolute;
   inset: 42px 94px 46px 118px;
@@ -480,6 +487,7 @@
 
 .mapControls {
   position: absolute;
+  z-index: 1000;
   right: 14px;
   bottom: 14px;
   display: grid;
@@ -511,32 +519,35 @@
     color: #ffffff;
     font-weight: 900;
   }
+}
 
-  span::before {
-    content: "";
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    margin-right: 8px;
-    border-radius: 3px;
-    vertical-align: -2px;
+.radianceScale {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+
+  i {
+    height: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: linear-gradient(90deg, #07101f 0%, #434b5e 35%, #c58c3e 72%, #f8e5a8 100%);
+  }
+
+  span {
+    color: rgba(213, 220, 237, 0.7);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
   }
 }
 
-.legendBest::before {
-  background: #5365ff;
-}
-
-.legendGood::before {
-  background: #38d18f;
-}
-
-.legendNormal::before {
-  background: #ffd33d;
-}
-
-.legendBad::before {
-  background: #ff5364;
+.legend small {
+  grid-column: 1 / -1;
+  color: rgba(213, 220, 237, 0.56);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .recommendSection {
