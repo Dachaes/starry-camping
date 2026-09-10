@@ -580,32 +580,34 @@
 .campsiteInfo {
   padding: 14px;
 
-  div {
-    display: flex;
-    justify-content: space-between;
-    color: rgba(213, 220, 237, 0.66);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
   h3 {
-    margin-top: 8px;
+    margin: 0;
     font-size: 18px;
     font-weight: 900;
   }
+}
 
-  strong {
-    display: block;
-    margin-top: 10px;
-    color: #ffd33d;
-    font-size: 18px;
-    font-weight: 900;
-  }
+.campsiteDistance {
+  margin-top: 8px;
+  color: rgba(213, 220, 237, 0.66);
+  font-size: 12px;
+  font-weight: 700;
+}
 
-  small {
-    display: block;
-    margin-top: 6px;
-    color: rgba(213, 220, 237, 0.64);
+.campsiteLabels {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  overflow-x: auto;
+
+  span {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border: 1px solid rgba(62, 231, 169, 0.25);
+    border-radius: 4px;
+    background: rgba(62, 231, 169, 0.08);
+    color: #8ce4c3;
+    font-size: 11px;
     font-weight: 700;
   }
 }
