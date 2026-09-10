@@ -15,13 +15,7 @@ export type MapMarker = {
   top: string;
 };
 
-export type CampsiteRecommendation = {
-  name: string;
-  location: string;
-  distance: string;
-  score: string;
-  tag: string;
-};
+import type { CampingItem } from "@/api/campings";
 
 export const weatherHours: WeatherHour[] = [
   { time: "21시", temp: "16°", rain: "0%" },
@@ -48,26 +42,56 @@ export const mapMarkers: MapMarker[] = [
   { left: "40%", top: "74%" },
 ];
 
-export const campsiteRecommendations: CampsiteRecommendation[] = [
+export const campsiteRecommendations: CampingItem[] = [
   {
+    id: 1,
+    contentId: "home-1",
     name: "가평 호명산 잣나무 캠핑장",
-    location: "경기 가평군",
-    distance: "12.4km",
-    score: "92점",
-    tag: "BEST",
+    lineIntro: null,
+    doNm: "경기",
+    sigunguNm: "가평군",
+    addr1: "경기 가평군 청평면",
+    mapX: 127.427,
+    mapY: 37.763,
+    indutyList: "일반야영장,자동차야영장",
+    facilityDivNm: "글램핑",
+    sbrsCl: null,
+    animalCmgCl: null,
+    resveCl: null,
+    thumbnailUrl: null,
   },
   {
+    id: 2,
+    contentId: "home-2",
     name: "청평호반 오토캠핑장",
-    location: "경기 가평군",
-    distance: "18.7km",
-    score: "88점",
-    tag: "추천",
+    lineIntro: null,
+    doNm: "경기",
+    sigunguNm: "가평군",
+    addr1: "경기 가평군 청평면",
+    mapX: 127.419,
+    mapY: 37.733,
+    indutyList: "자동차야영장",
+    facilityDivNm: "카라반",
+    sbrsCl: null,
+    animalCmgCl: null,
+    resveCl: null,
+    thumbnailUrl: null,
   },
   {
+    id: 3,
+    contentId: "home-3",
     name: "연인산 계곡 캠핑장",
-    location: "경기 가평군",
-    distance: "22.1km",
-    score: "83점",
-    tag: "신규",
+    lineIntro: null,
+    doNm: "경기",
+    sigunguNm: "가평군",
+    addr1: "경기 가평군 북면",
+    mapX: 127.46,
+    mapY: 37.861,
+    indutyList: "일반야영장",
+    facilityDivNm: "글램핑",
+    sbrsCl: null,
+    animalCmgCl: null,
+    resveCl: null,
+    thumbnailUrl: null,
   },
 ];
