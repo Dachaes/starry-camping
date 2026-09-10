@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 
 import { getStarIndex, type StarIndexResponse } from "@/api/starIndex";
 import styles from "@/app/page.module.scss";
-import Spinner from "@/components/common/Spinner";
 import { useLocationStore } from "@/stores/use-location-store";
 
 import type { CSSProperties } from "react";
@@ -12,7 +11,6 @@ import type { CSSProperties } from "react";
 export default function StarIndexCard() {
   const latitude = useLocationStore((state) => state.latitude);
   const longitude = useLocationStore((state) => state.longitude);
-  const sido = useLocationStore((state) => state.sido);
   const sigungu = useLocationStore((state) => state.sigungu);
   const eupmyeondong = useLocationStore((state) => state.eupmyeondong);
   const regionError = useLocationStore((state) => state.regionError);
@@ -81,6 +79,8 @@ export default function StarIndexCard() {
         },
       ]
     : [];
+  const isWaitingForIndex =
+    isLoading || (starIndex === null && (latitude === null || longitude === null));
 
   return (
     <article className={`${styles.card} ${styles.starIndexCard}`}>
@@ -95,14 +95,8 @@ export default function StarIndexCard() {
       <div className={styles.indexBody}>
         <div className={styles.scoreGauge}>
           <div className={styles.gaugeArc}>
-            {isLoading ? (
-              <Spinner size={36} label="" />
-            ) : (
-              <>
-                <strong>{starIndex?.totalScore ?? "-"}</strong>
-                <span>점</span>
-              </>
-            )}
+            <strong>{starIndex?.totalScore ?? "-"}</strong>
+            <span>점</span>
           </div>
 
           <p>{starIndex?.grade ?? "불러오는 중..."}</p>
@@ -126,6 +120,14 @@ export default function StarIndexCard() {
           ))}
         </div>
       </div>
+      {isWaitingForIndex ? (
+        <div className={styles.loadingFeedback} role="status" aria-live="polite">
+          <i aria-hidden="true" />
+          <span>
+            {isLoading ? "별 보기 지수를 분석하는 중입니다" : "현재 위치를 확인하는 중입니다"}
+          </span>
+        </div>
+      ) : null}
     </article>
   );
 }
