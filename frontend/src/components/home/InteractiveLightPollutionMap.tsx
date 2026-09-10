@@ -1,7 +1,7 @@
 "use client";
 
 import L from "leaflet";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet";
 
 import styles from "@/app/page.module.scss";
@@ -78,6 +78,9 @@ function MapControls({ requestLocation }: { requestLocation: () => void }) {
 
 export default function InteractiveLightPollutionMap() {
   const { latitude, longitude, requestLocation } = useLocation();
+  const [lightLayerStatus, setLightLayerStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
   const externalMapUrl = `https://lightpollutionmap.app/ko/?lat=${(latitude ?? KOREA_CENTER[0]).toFixed(6)}&lng=${(longitude ?? KOREA_CENTER[1]).toFixed(6)}&zoom=${LOCATION_ZOOM}`;
 
   return (
@@ -85,9 +88,7 @@ export default function InteractiveLightPollutionMap() {
       <div className={styles.cardHeader}>
         <div>
           <p className={styles.sectionLabel}>광공해 지도</p>
-          <h2>
-            <h2>도시의 빛에서 멀어질수록, 별은 더 선명해집니다.</h2>
-          </h2>
+          <h2>도시의 빛에서 멀어질수록, 별은 더 선명해집니다.</h2>
         </div>
         <a href={externalMapUrl} target="_blank" rel="noreferrer">
           자세히 보기
@@ -113,6 +114,11 @@ export default function InteractiveLightPollutionMap() {
             attribution="NASA Black Marble / VIIRS"
             opacity={0.86}
             maxNativeZoom={8}
+            eventHandlers={{
+              loading: () => setLightLayerStatus("loading"),
+              load: () => setLightLayerStatus("ready"),
+              tileerror: () => setLightLayerStatus("error"),
+            }}
           />
           <KeepMapSized />
           <FollowCurrentLocation latitude={latitude} longitude={longitude} />
@@ -125,6 +131,16 @@ export default function InteractiveLightPollutionMap() {
             />
           ) : null}
         </MapContainer>
+        {lightLayerStatus !== "ready" ? (
+          <div className={styles.loadingFeedback} role="status" aria-live="polite">
+            <i aria-hidden="true" />
+            <span>
+              {lightLayerStatus === "loading"
+                ? "위성 야간조도를 불러오는 중입니다"
+                : "위성 야간조도를 불러오지 못했습니다"}
+            </span>
+          </div>
+        ) : null}
       </div>
 
       <div className={styles.legend}>
