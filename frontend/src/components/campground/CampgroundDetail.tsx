@@ -7,6 +7,7 @@ import CampgroundLocation from "@/components/campground/CampgroundLocation";
 import CampgroundStarIndex from "@/components/campground/CampgroundStarIndex";
 import CampgroundTips from "@/components/campground/CampgroundTips";
 import Spinner from "@/components/common/Spinner";
+import TouristSpot from "@/components/map/TouristSpot";
 import { useCampingDetail } from "@/hooks/use-camping-detail";
 
 export default function CampgroundDetail({ campingId }: { campingId: number }) {
@@ -51,6 +52,16 @@ export default function CampgroundDetail({ campingId }: { campingId: number }) {
           direction={data.direction}
           latitude={data.mapY}
           longitude={data.mapX}
+        />
+      </div>
+
+      <div className={styles.sectionRow}>
+        <TouristSpot
+          latitude={data.mapY}
+          longitude={data.mapX}
+          waiting={false}
+          unavailableMessage="캐핑장 좌표가 없어 주변 관광지를 조회할 수 없습니다."
+          distanceLabel="캐핑장에서"
         />
       </div>
     </div>
