@@ -6,12 +6,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import org.springframework.http.MediaType;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -36,6 +39,15 @@ public class KmaClient {
     private static final ObjectMapper CACHE_MAPPER = new ObjectMapper();
     private static final TypeReference<List<GridPointForecast>> FORECAST_LIST_TYPE = new TypeReference<>() {};
     private static final String CACHE_KEY_PREFIX = "weatherGrid::";
+    /**
+     * 전국 격자 캐시 (float 배열, 약 147KB) — 키: gridBin::{var}::{tmfc}::{tmef}
+     *
+     * 텍스트 원문(341KB)을 그대로 담던 방식은 지점 하나를 읽으려고 격자 전체를 다시 내려받고
+     * 다시 파싱해야 했다. 고정 폭 배열로 담으면 GETRANGE로 필요한 4바이트만 읽을 수 있다.
+     * TTL은 단기예보 발표 주기(3시간)와 맞춘다.
+     */
+    private static final String GRID_KEY_PREFIX = "gridBin::";
+    private static final Duration GRID_TTL = Duration.ofHours(3);
 
     // 시간별 날씨 표시용 (화면 1, 3) — VEC(풍향) 포함
     public static final String[] HOURLY_VARS = {"TMP", "SKY", "PTY", "POP", "REH", "WSD", "VEC"};
@@ -44,11 +56,13 @@ public class KmaClient {
 
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
     private static final DateTimeFormatter DATE_FMT     = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final DateTimeFormatter TIME_FMT     = DateTimeFormatter.ofPattern("HHmm");
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("yyyyMMddHH");
     private static final int[] VILAGE_BASE_HOURS = {2, 5, 8, 11, 14, 17, 20, 23};
 
     // 동네예보 격자: 동서 149 × 남북 253 = 37,697 점
     private static final int GRID_COLS = 149;
+    private static final int GRID_ROWS = 253;
 
     // Java 25 가상 스레드 — I/O 바운드 병렬 HTTP 호출에 최적
     private static final Executor VIRTUAL = Executors.newVirtualThreadPerTaskExecutor();
@@ -114,34 +128,7 @@ public class KmaClient {
             .mapToObj(h -> now.truncatedTo(ChronoUnit.HOURS).plusHours(h))
             .toList();
 
-        // 모든 (tmef, var) 조합을 병렬로 요청 — rawGrid 캐시로 전국 격자를 공유
-        Map<String, Map<String, Double>> results = new ConcurrentHashMap<>();
-
-        List<CompletableFuture<Void>> futures = fcstTimes.stream()
-            .flatMap(time -> {
-                String tmef = time.format(DATETIME_FMT);
-                return Arrays.stream(vars).map(var ->
-                    CompletableFuture.runAsync(() -> {
-                        double val = fetchGridPoint("nph-dfs_shrt_grd", tmfc, tmef, var, nx, ny);
-                        results.computeIfAbsent(tmef, k -> new ConcurrentHashMap<>()).put(var, val);
-                    }, VIRTUAL)
-                );
-            })
-            .toList();
-
-        try {
-            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).get(120, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            log.error("KMA 병렬 요청 타임아웃: {}", e.getMessage());
-        }
-
-        return fcstTimes.stream()
-            .map(time -> new GridPointForecast(
-                time.format(DATE_FMT),
-                time.format(DateTimeFormatter.ofPattern("HHmm")),
-                results.getOrDefault(time.format(DATETIME_FMT), Map.of())
-            ))
-            .toList();
+        return fetchPoints("nph-dfs_shrt_grd", tmfc, fcstTimes, vars, nx, ny, 120);
     }
 
     /**
@@ -159,75 +146,134 @@ public class KmaClient {
             .mapToObj(h -> now.truncatedTo(ChronoUnit.HOURS).plusHours(h))
             .toList();
 
-        Map<String, Map<String, Double>> results = new ConcurrentHashMap<>();
-
-        List<CompletableFuture<Void>> futures = fcstTimes.stream()
-            .flatMap(time -> {
-                String tmef = time.format(DATETIME_FMT);
-                return Arrays.stream(vars).map(var ->
-                    CompletableFuture.runAsync(() -> {
-                        double val = fetchGridPoint("nph-dfs_vsrt_grd", tmfc, tmef, var, nx, ny);
-                        results.computeIfAbsent(tmef, k -> new ConcurrentHashMap<>()).put(var, val);
-                    }, VIRTUAL)
-                );
-            })
-            .toList();
-
-        try {
-            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).get(15, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            log.error("KMA 초단기예보 타임아웃: {}", e.getMessage());
-        }
-
-        return fcstTimes.stream()
-            .map(time -> new GridPointForecast(
-                time.format(DATE_FMT),
-                time.format(DateTimeFormatter.ofPattern("HHmm")),
-                results.getOrDefault(time.format(DATETIME_FMT), Map.of())
-            ))
-            .toList();
+        return fetchPoints("nph-dfs_vsrt_grd", tmfc, fcstTimes, vars, nx, ny, 15);
     }
 
     // ── 내부 메서드 ──────────────────────────────────────────────────────
 
     /**
-     * 격자 1개 포인트 값 반환.
-     * 내부적으로 전국 37,697점 raw 텍스트를 Redis에 캐시하여
-     * 다른 좌표 요청 시 API 재호출 없이 인덱스 추출만 수행.
+     * (tmef × var) 조합별 지점 값을 모아 예보 목록으로 조립.
+     *
+     * 1) 캐시된 격자에서 해당 지점의 4바이트만 GETRANGE로 긁어온다 (504건이어도 파이프라인 왕복 1회)
+     * 2) 캐시에 없는 격자만 병렬로 내려받아 전체를 float 배열로 변환·저장하고 지점 값을 뽑는다
+     *
+     * 격자 전체를 네트워크로 옮기거나 다시 파싱하는 일이 없어지고,
+     * 캐시는 좌표와 무관하게 (tmef, var)당 하나만 유지되므로 다른 지역 요청도 같은 격자를 공유한다.
      */
-    private double fetchGridPoint(String endpoint, String tmfc, String tmef, String var, int nx, int ny) {
-        String rawText = fetchRawGridCached(endpoint, tmfc, tmef, var);
-        return parseGridValue(rawText, nx, ny);
-    }
+    private List<GridPointForecast> fetchPoints(String endpoint, String tmfc,
+                                                List<LocalDateTime> fcstTimes,
+                                                String[] vars, int nx, int ny, long timeoutSeconds) {
+        int offset = gridIndex(nx, ny) * Float.BYTES;
 
-    /**
-     * 전국 격자 raw 텍스트를 Redis에 캐시 (TTL 3h, 발표 주기와 동일).
-     * 캐시 키: rawGrid::{var}::{tmfc}::{tmef}
-     * 캐시 히트 시 API 미호출 — 전국 어디서 요청해도 동일 그리드 재활용.
-     */
-    private String fetchRawGridCached(String endpoint, String tmfc, String tmef, String var) {
-        String cacheKey = "rawGrid::" + var + "::" + tmfc + "::" + tmef;
-
-        try {
-            String cached = redisTemplate.opsForValue().get(cacheKey);
-            if (cached != null) return cached;
-        } catch (Exception e) {
-            log.warn("rawGrid 캐시 조회 실패: {}", e.getMessage());
-        }
-
-        String text = fetchRawGridFromApi(endpoint, tmfc, tmef, var);
-
-        if (text != null && !text.isBlank()) {
-            try {
-                redisTemplate.opsForValue().set(cacheKey, text, Duration.ofHours(3));
-            } catch (Exception e) {
-                log.warn("rawGrid 캐시 저장 실패: {}", e.getMessage());
+        List<String> tmefs = fcstTimes.stream().map(t -> t.format(DATETIME_FMT)).toList();
+        List<String> gridKeys = new ArrayList<>(tmefs.size() * vars.length);
+        for (String tmef : tmefs) {
+            for (String var : vars) {
+                gridKeys.add(GRID_KEY_PREFIX + var + "::" + tmfc + "::" + tmef);
             }
         }
 
-        return text;
+        List<byte[]> slices = getRangeAll(gridKeys, offset);
+
+        Map<String, Map<String, Double>> results = new ConcurrentHashMap<>();
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+
+        for (int i = 0; i < gridKeys.size(); i++) {
+            String tmef = tmefs.get(i / vars.length);
+            String var  = vars[i % vars.length];
+            byte[] slice = slices != null ? slices.get(i) : null;
+
+            if (slice != null && slice.length == Float.BYTES) {
+                results.computeIfAbsent(tmef, k -> new ConcurrentHashMap<>())
+                    .put(var, toPointValue(ByteBuffer.wrap(slice).getFloat()));
+                continue;
+            }
+
+            String gridKey = gridKeys.get(i);
+            futures.add(CompletableFuture.runAsync(() -> {
+                double val = downloadAndCacheGrid(endpoint, tmfc, tmef, var, gridKey, offset);
+                results.computeIfAbsent(tmef, k -> new ConcurrentHashMap<>()).put(var, val);
+            }, VIRTUAL));
+        }
+
+        if (!futures.isEmpty()) {
+            try {
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                    .get(timeoutSeconds, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                log.error("KMA 병렬 요청 타임아웃 [{}]: {}", endpoint, e.getMessage());
+            }
+        }
+
+        return fcstTimes.stream()
+            .map(time -> new GridPointForecast(
+                time.format(DATE_FMT),
+                time.format(TIME_FMT),
+                results.getOrDefault(time.format(DATETIME_FMT), Map.of())
+            ))
+            .toList();
     }
 
+    /**
+     * 여러 격자 캐시에서 같은 오프셋의 4바이트를 파이프라인으로 한 번에 조회.
+     * 미저장 키는 빈 배열이 돌아온다. 조회 자체가 실패하면 null → 전량 API 경로로 폴백.
+     */
+    private List<byte[]> getRangeAll(List<String> keys, int offset) {
+        try {
+            return redisTemplate.execute((RedisCallback<List<byte[]>>) connection -> {
+                connection.openPipeline();
+                for (String key : keys) {
+                    connection.stringCommands().getRange(
+                        key.getBytes(StandardCharsets.UTF_8), offset, offset + Float.BYTES - 1L);
+                }
+                List<Object> raw = connection.closePipeline();
+                List<byte[]> out = new ArrayList<>(raw.size());
+                for (Object o : raw) out.add(o instanceof byte[] b ? b : null);
+                return out;
+            });
+        } catch (Exception e) {
+            log.warn("격자 캐시 조회 실패: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /** 전국 격자를 내려받아 float 배열로 캐시하고, 요청 지점 값을 반환 */
+    private double downloadAndCacheGrid(String endpoint, String tmfc, String tmef,
+                                        String var, String gridKey, int offset) {
+        String text = fetchRawGridFromApi(endpoint, tmfc, tmef, var);
+        if (text == null || text.isBlank()) return Double.NaN;
+
+        byte[] encoded = encodeGrid(text);
+        try {
+            redisTemplate.execute((RedisCallback<Object>) connection -> {
+                connection.stringCommands().setEx(
+                    gridKey.getBytes(StandardCharsets.UTF_8), GRID_TTL.toSeconds(), encoded);
+                return null;
+            });
+        } catch (Exception e) {
+            log.warn("격자 캐시 저장 실패 [{}]: {}", gridKey, e.getMessage());
+        }
+
+        if (offset + Float.BYTES > encoded.length) {
+            log.warn("격자 인덱스 범위 초과: offset={}, size={}", offset, encoded.length);
+            return Double.NaN;
+        }
+        return toPointValue(ByteBuffer.wrap(encoded, offset, Float.BYTES).getFloat());
+    }
+
+    /**
+     * float → double 확장 시의 오차 제거.
+     * 원문이 소수 둘째 자리까지(예: "20.30")이므로 같은 자리에서 끊으면 값이 그대로 복원된다.
+     * (반올림하지 않으면 20.3이 20.299999237060547로 응답에 노출된다)
+     */
+    private static double toPointValue(float f) {
+        return Float.isNaN(f) ? Double.NaN : Math.round(f * 100.0) / 100.0;
+    }
+
+    /**
+     * 전국 격자 원문 조회. 한 번의 요청이 수백 건을 동시에 호출하므로
+     * 산발적인 I/O 오류로 값이 비면 기온 0.0°C 같은 기본값이 그대로 노출된다. 1회 재시도로 방어.
+     */
     private String fetchRawGridFromApi(String endpoint, String tmfc, String tmef, String var) {
         String url = properties.baseUrl() + "/" + endpoint
             + "?tmfc=" + tmfc
@@ -235,44 +281,72 @@ public class KmaClient {
             + "&vars=" + var
             + "&authKey=" + properties.authKey();
 
-        try {
-            CONCURRENCY.acquire();
+        for (int attempt = 1; attempt <= 2; attempt++) {
             try {
-                return restClient.get().uri(url)
-                    .accept(MediaType.TEXT_PLAIN, MediaType.ALL)
-                    .retrieve()
-                    .body(String.class);
-            } finally {
-                CONCURRENCY.release();
+                CONCURRENCY.acquire();
+                try {
+                    String body = restClient.get().uri(url)
+                        .accept(MediaType.TEXT_PLAIN, MediaType.ALL)
+                        .retrieve()
+                        .body(String.class);
+                    if (body != null && !body.isBlank()) return body;
+                } finally {
+                    CONCURRENCY.release();
+                }
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                return null;
+            } catch (Exception e) {
+                if (attempt == 2) {
+                    log.warn("KMA 격자 요청 실패 [{} {} {}]: {}", endpoint, tmef, var, e.getMessage());
+                }
             }
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            return null;
-        } catch (Exception e) {
-            log.warn("KMA 격자 요청 실패 [{} {} {}]: {}", endpoint, tmef, var, e.getMessage());
-            return null;
         }
+        return null;
+    }
+
+    /** 격자 인덱스: (ny-1) × 149 + (nx-1)  [좌하단 원점, 동쪽↑ 북쪽↑] */
+    private static int gridIndex(int nx, int ny) {
+        return (ny - 1) * GRID_COLS + (nx - 1);
     }
 
     /**
-     * 텍스트 격자 응답에서 (nx, ny) 지점 값 추출
-     * 응답: 콤마/공백 구분 float 값 37,697개
-     * 인덱스: (ny-1) × 149 + (nx-1)  [좌하단 원점, 동쪽↑ 북쪽↑]
+     * 콤마/공백으로 구분된 격자 텍스트(약 341KB)를 float 배열 바이트로 변환.
+     *
+     * 값 순서는 원문 그대로 유지하므로 인덱스 계산은 텍스트를 쪼갤 때와 동일하다.
+     * 결측값(-99)은 NaN으로 저장해 소비 측에서 기본값 처리가 그대로 동작한다.
+     * split()을 쓰지 않아 응답 1건당 3만 개가 넘던 중간 문자열이 생기지 않는다.
      */
-    private double parseGridValue(String text, int nx, int ny) {
-        if (text == null || text.isBlank()) return Double.NaN;
-        String[] parts = text.trim().split("[,\\s]+");
-        int idx = (ny - 1) * GRID_COLS + (nx - 1);
-        if (idx < 0 || idx >= parts.length) {
-            log.warn("격자 인덱스 범위 초과: idx={}, size={}", idx, parts.length);
-            return Double.NaN;
+    private static byte[] encodeGrid(String text) {
+        int end = text.length();
+        int i = 0;
+        while (i < end && Character.isWhitespace(text.charAt(i))) i++;          // trim()과 동일
+        while (end > i && Character.isWhitespace(text.charAt(end - 1))) end--;
+
+        ByteBuffer buf = ByteBuffer.allocate((GRID_COLS * GRID_ROWS + 1) * Float.BYTES);
+        while (i < end && buf.remaining() >= Float.BYTES) {
+            int start = i;
+            while (i < end && !isSeparator(text.charAt(i))) i++;
+
+            float val = Float.NaN;
+            if (start < i) {
+                try {
+                    float parsed = Float.parseFloat(text.substring(start, i));
+                    if (parsed > -99.0f) val = parsed;   // -99 = 결측값
+                } catch (NumberFormatException ignored) {
+                    // 값 하나가 깨져도 격자 전체를 버리지 않는다 — NaN으로 남긴다
+                }
+            }
+            buf.putFloat(val);
+
+            while (i < end && isSeparator(text.charAt(i))) i++;
         }
-        try {
-            double val = Double.parseDouble(parts[idx].trim());
-            return val <= -99.0 ? Double.NaN : val;  // -99 = 결측값
-        } catch (NumberFormatException e) {
-            return Double.NaN;
-        }
+
+        return java.util.Arrays.copyOf(buf.array(), buf.position());
+    }
+
+    private static boolean isSeparator(char c) {
+        return c == ',' || Character.isWhitespace(c);
     }
 
     /**
