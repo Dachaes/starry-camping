@@ -5,6 +5,7 @@ import backend.domain.camping.dto.CampingListDto;
 import backend.domain.camping.entity.Camping;
 import backend.domain.camping.repository.CampingRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,12 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CampingService {
 
     private final CampingRepository campingRepository;
+    private final CampingSyncService campingSyncService;
 
     /** 캠핑장 목록 조회 (지역 필터 지원). 폐업 캠핑장은 제외됩니다. */
     public Page<CampingListDto> list(String doNm, String sigunguNm, int page, int size) {
@@ -38,11 +41,26 @@ public class CampingService {
         return result.map(CampingListDto::from);
     }
 
-    /** 캠핑장 상세 조회 (이미지 포함, DB PK 기준) */
+    /**
+     * 캠핑장 상세 조회 (이미지 포함, DB PK 기준).
+     * 이미지가 아직 없으면 그자리에서 한 번 가져온다.
+     * 전체를 미리 받아두지 않는 건 imageList가 캠핑장당 1호출이라 3천번을 돌려야 하기 때문.
+     */
     public CampingDetailDto detail(Long id) {
-        return campingRepository.findByIdWithImages(id)
-            .map(CampingDetailDto::from)
+        Camping camping = campingRepository.findByIdWithImages(id)
             .orElseThrow(() -> new IllegalArgumentException("캠핑장을 찾을 수 없습니다: " + id));
+
+        if (!camping.getImages().isEmpty()) return CampingDetailDto.from(camping);
+
+        List<String> fetched = List.of();
+        try {
+            fetched = campingSyncService.syncImagesIfMissing(camping.getContentId());
+        } catch (Exception e) {
+            // 이미지 때문에 상세 응답까지 죽으면 안 된다
+            log.warn("온디맨드 이미지 동기화 실패 [contentId={}]: {}", camping.getContentId(), e.getMessage());
+        }
+
+        return CampingDetailDto.from(camping, fetched);
     }
 
     /** 키워드 검색 (캠핑장명 / 주소 / 시군구) */

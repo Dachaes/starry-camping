@@ -9,7 +9,9 @@ import backend.external.gocamping.dto.CampingImageItem;
 import backend.external.gocamping.dto.CampingItem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -18,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -28,8 +31,14 @@ public class CampingSyncService {
     private final GoCampingClient goCampingClient;
     private final CampingRepository campingRepository;
     private final CampingImageRepository campingImageRepository;
+    private final StringRedisTemplate redis;
 
     private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
+    // 고캠핑에 사진이 0장인 캠핑장이 15%라, 물어봤다는 표시를 남겨두고 다시 안 물어본다.
+    // TTL을 둔 건 그사이 사진이 올라올 수 있어서다.
+    private static final String TRIED_KEY = "camping::images::tried::%s";
+    private static final long TRIED_TTL_DAYS = 7;
 
     /**
      * 고캠핑 전체 동기화 (upsert).
@@ -88,6 +97,44 @@ public class CampingSyncService {
         campingImageRepository.saveAll(images);
         log.info("이미지 동기화 완료 [contentId={}]: {}개", contentId, images.size());
         return images.size();
+    }
+
+    /**
+     * 상세 조회에서 쓰는 온디맨드 이미지 동기화.
+     * 이미 물어봤던 캠핑장이면 건너뛰고, 가져온 게 있으면 저장 후 URL을 돌려준다.
+     * 조회 트랜잭션(readOnly)과 분리해야 써지므로 REQUIRES_NEW.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public List<String> syncImagesIfMissing(String contentId) {
+        String key = TRIED_KEY.formatted(contentId);
+        if (Boolean.TRUE.equals(redis.hasKey(key))) return List.of();
+
+        List<CampingImageItem> imageItems = goCampingClient.fetchImages(contentId);
+        if (imageItems.isEmpty()) {
+            redis.opsForValue().set(key, "1", TRIED_TTL_DAYS, TimeUnit.DAYS);
+            log.info("이미지 없음 [contentId={}] - {}일간 재조회 안 함", contentId, TRIED_TTL_DAYS);
+            return List.of();
+        }
+
+        Camping camping = campingRepository.findByContentId(contentId)
+            .orElseThrow(() -> new IllegalArgumentException("캠핑장 없음: " + contentId));
+
+        List<CampingImage> images = imageItems.stream()
+            .map(img -> CampingImage.builder()
+                .camping(camping)
+                .imageUrl(img.getImageUrl())
+                .thumbnailUrl(img.getThumbnailUrl())
+                .createdTime(parseDateTime(img.getCreatedtime()))
+                .build())
+            .toList();
+
+        campingImageRepository.saveAll(images);
+        log.info("온디맨드 이미지 동기화 [contentId={}]: {}개", contentId, images.size());
+
+        return images.stream()
+            .map(CampingImage::getImageUrl)
+            .filter(url -> url != null && !url.isBlank())
+            .toList();
     }
 
     // ── 내부 변환 메서드 ────────────────────────────────────────────────────

@@ -24,6 +24,8 @@ public class GoCampingClient {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final int PAGE_SIZE  = 1000;
+    // imageList 한 페이지 수. 20으로 두면 사진 많은 캠핑장이 잘린다 (실측 최대 49장)
+    private static final int IMAGE_ROWS = 100;
     private static final String MOBILE_OS  = "ETC";
     private static final String MOBILE_APP = "StarryCamping";
 
@@ -58,7 +60,7 @@ public class GoCampingClient {
 
     /** 특정 캠핑장 이미지 조회 */
     public List<CampingImageItem> fetchImages(String contentId) {
-        URI uri = buildUri("/imageList", 1, 20, contentId);
+        URI uri = buildUri("/imageList", 1, IMAGE_ROWS, contentId);
         try {
             String body = restClient.get().uri(uri).retrieve().body(String.class);
             return parseItems(body, CampingImageItem.class);

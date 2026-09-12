@@ -165,11 +165,17 @@ public record CampingDetailDto(
     private static final String[] SITE_BOTTOM_LABELS = {"잔디", "파쇄석", "데크", "자갈", "맨흙"};
 
     public static CampingDetailDto from(Camping c) {
-        List<String> imageUrls = c.getImages().stream()
+        return from(c, c.getImages().stream()
             .map(CampingImage::getImageUrl)
             .filter(url -> url != null && !url.isBlank())
-            .toList();
+            .toList());
+    }
 
+    /**
+     * 이미지를 따로 받는 버전.
+     * 상세 조회 중 온디맨드로 방금 가져온 이미지는 엔티티에 반영되지 않아 직접 넘긴다.
+     */
+    public static CampingDetailDto from(Camping c, List<String> imageUrls) {
         return new CampingDetailDto(
             c.getContentId(), c.getName(), c.getLineIntro(), c.getIntro(), c.getFeatureNm(),
             c.getDoNm(), c.getSigunguNm(), c.getAddr1(), c.getAddr2(), c.getDirection(),
