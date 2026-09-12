@@ -46,6 +46,11 @@ wellness:
     service-key: ${WELLNESS_API_KEY:b4e2071a2525374b525ce4a4c9b94820683fa3fc03efe9c28ac6328b1f92ada5}
     base-url: https://apis.data.go.kr/B551011/WellnessTursmService
 
+tourism:
+  api:
+    service-key: ${TOURISM_API_KEY:b4e2071a2525374b525ce4a4c9b94820683fa3fc03efe9c28ac6328b1f92ada5}
+    base-url: https://apis.data.go.kr/B551011/KorService2
+
 kma-warn:
   api:
     service-key: ${KMA_WARN_API_KEY:56eb9268c08ddf63fda00bc5ab83a485db148f1751805590580598bf4c0f2df6}
