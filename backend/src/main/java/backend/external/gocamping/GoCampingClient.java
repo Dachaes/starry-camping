@@ -26,6 +26,8 @@ public class GoCampingClient {
     private static final int PAGE_SIZE  = 1000;
     // imageList 한 페이지 수. 20으로 두면 사진 많은 캠핑장이 잘린다 (실측 최대 49장)
     private static final int IMAGE_ROWS = 100;
+    /** data.go.kr 정상 응답 코드 */
+    private static final String SUCCESS_CODE = "0000";
     private static final String MOBILE_OS  = "ETC";
     private static final String MOBILE_APP = "StarryCamping";
 
@@ -58,15 +60,32 @@ public class GoCampingClient {
         return result;
     }
 
-    /** 특정 캠핑장 이미지 조회 */
+    /**
+     * 특정 캠핑장 이미지 조회.
+     * "사진 0장"과 "호출 실패"를 구분해야 해서 실패는 삼키지 않고 예외로 올림.
+     * 호출하는 쪽에서 재시도 여부를 판단할 수 있어야 하기 때문.
+     */
     public List<CampingImageItem> fetchImages(String contentId) {
         URI uri = buildUri("/imageList", 1, IMAGE_ROWS, contentId);
+        String body = restClient.get().uri(uri).retrieve().body(String.class);
+
+        // data.go.kr은 HTTP 200으로 응답하면서 본문에 에러코드를 담아 보냄.
+        // 정상 0건은 resultCode 0000 + items "" 로 오므로 갈라냄.
+        String resultCode = readResultCode(body);
+        if (!SUCCESS_CODE.equals(resultCode)) {
+            throw new IllegalStateException(
+                "고캠핑 imageList 응답 오류 [contentId=%s, resultCode=%s]".formatted(contentId, resultCode));
+        }
+
+        return parseItems(body, CampingImageItem.class);
+    }
+
+    /** 응답 헤더의 resultCode. 본문을 읽을 수 없으면 null */
+    private String readResultCode(String body) {
         try {
-            String body = restClient.get().uri(uri).retrieve().body(String.class);
-            return parseItems(body, CampingImageItem.class);
+            return MAPPER.readTree(body).path("response").path("header").path("resultCode").asText(null);
         } catch (Exception e) {
-            log.warn("고캠핑 이미지 조회 실패 [contentId={}]: {}", contentId, e.getMessage());
-            return List.of();
+            return null;
         }
     }
 

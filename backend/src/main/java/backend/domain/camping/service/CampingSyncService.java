@@ -35,7 +35,8 @@ public class CampingSyncService {
 
     private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
-    // 고캠핑에 사진이 0장인 캠핑장이 15%라, 물어봤다는 표시를 남겨두고 다시 안 물어본다.
+    // 고캠핑에 사진이 0장인 캠핑장이 15%라, 물어봤는데 없더라는 표시를 남겨두고 다시 안 물어본다.
+    // 호출 실패는 여기 해당 없음. 응답을 받았는데 0장일 때만 남김.
     // TTL을 둔 건 그사이 사진이 올라올 수 있어서다.
     private static final String TRIED_KEY = "camping::images::tried::%s";
     private static final long TRIED_TTL_DAYS = 7;
@@ -109,7 +110,10 @@ public class CampingSyncService {
         String key = TRIED_KEY.formatted(contentId);
         if (Boolean.TRUE.equals(redis.hasKey(key))) return List.of();
 
+        // 호출이 실패하면 여기서 예외, 마커도 안 남음. 다음에 다시 들어오면 그때 재시도.
         List<CampingImageItem> imageItems = goCampingClient.fetchImages(contentId);
+
+        // 정상 응답이다. 비었으면 고캠핑에 사진이 없음 > 이때만 마커를 남김.
         if (imageItems.isEmpty()) {
             redis.opsForValue().set(key, "1", TRIED_TTL_DAYS, TimeUnit.DAYS);
             log.info("이미지 없음 [contentId={}] - {}일간 재조회 안 함", contentId, TRIED_TTL_DAYS);
