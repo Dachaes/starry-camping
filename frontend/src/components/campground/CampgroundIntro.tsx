@@ -123,7 +123,7 @@ export default function CampgroundIntro({ camping }: { camping: CampingDetail })
 
   // 상세소개가 없는 캠핑장이 70%라 특징이라도 대신 보여준다
   const description = textOrNull(camping.intro) ?? textOrNull(camping.featureNm);
-  // 테마는 35%만 채워져 있어, 없으면 항상 내려오는 야영장구분·입지구분으로 대체
+  // 테마는 35%만 채워져 있어, 없으면 항상 내려오는 야영장 구분·입지구분으로 대체
   const themes = splitCodeList(camping.themaEnvrnCl);
   const fallback = [...splitCodeList(camping.indutyList), ...splitCodeList(camping.lctCl)].filter(
     (item, index, all) => all.indexOf(item) === index,

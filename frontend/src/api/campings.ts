@@ -25,6 +25,22 @@ export type CampingPage = {
   totalPages: number;
 };
 
+export type CampingFilterSort = "STAR_SCORE" | "DISTANCE" | "NAME";
+
+export type CampingFilterParams = {
+  doNm?: string;
+  sigunguNm?: string;
+  keyword?: string;
+  lat?: number;
+  lng?: number;
+  radiusKm?: number;
+  induty?: string[];
+  sbrs?: string[];
+  minStarScore?: number;
+  sort?: CampingFilterSort;
+  size?: number;
+};
+
 /**
  * GET /api/v1/campings/{id} 응답.
  */
@@ -54,7 +70,7 @@ export type CampingDetail = {
   resveCl: string | null;
   resveUrl: string | null;
 
-  /** 야영장구분. 쉼표 구분 (일반야영장/자동차야영장/글램핑/카라반/캠프닉) */
+  /** 야영장 구분. 쉼표 구분 (일반야영장/자동차야영장/글램핑/카라반/캠프닉) */
   indutyList: string | null;
   /** 입지구분. 쉼표로 여러 개 가능 ("산,숲") */
   lctCl: string | null;
@@ -150,6 +166,32 @@ export async function getCampingDetail(id: number, signal?: AbortSignal) {
   }>(`/api/v1/campings/${id}`, { signal });
   if (!response.success || !response.data) {
     throw new Error(response.message ?? "캠핑장 상세 정보를 불러오지 못했습니다.");
+  }
+  return response.data;
+}
+
+export async function searchCampings(keyword: string, page: number, signal?: AbortSignal) {
+  const response = await apiRequest<{
+    success: boolean;
+    data: CampingPage | null;
+    message: string | null;
+  }>("/api/v1/campings/search", { signal }, { keyword, page, size: 20 });
+
+  if (!response.success || !response.data) {
+    throw new Error(response.message ?? "캠핑장 검색 결과를 불러오지 못했습니다.");
+  }
+  return response.data;
+}
+
+export async function filterCampings(params: CampingFilterParams, signal?: AbortSignal) {
+  const response = await apiRequest<{
+    success: boolean;
+    data: CampingItem[] | null;
+    message: string | null;
+  }>("/api/v1/campings/filter", { signal }, params);
+
+  if (!response.success || !response.data) {
+    throw new Error(response.message ?? "캠핑장 조건 검색 결과를 불러오지 못했습니다.");
   }
   return response.data;
 }

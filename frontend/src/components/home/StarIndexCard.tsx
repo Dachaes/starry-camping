@@ -38,11 +38,11 @@ export default function StarIndexCard() {
 
         const data = await getStarIndex(latitude, longitude);
 
-        console.log("[star-index] 조회 성공", data);
+        // console.log("[star-index] 조회 성공", data);
 
         setStarIndex(data);
-      } catch (error) {
-        console.error("[star-index] 조회 실패", error);
+      } catch {
+        // console.error("[star-index] 조회 실패", error);
       } finally {
         setIsLoading(false);
       }

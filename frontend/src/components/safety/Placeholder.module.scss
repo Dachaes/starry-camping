@@ -11,15 +11,17 @@
   gap: 6px;
   padding: 16px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .title {
-  color: #f4f7ff;
+  margin: 0;
+  color: var(--sc-title);
   font-size: 15px;
   font-weight: 700;
+  line-height: 1.45;
 }
 
 .note {

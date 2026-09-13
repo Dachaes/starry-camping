@@ -6,12 +6,12 @@
   flex-direction: column;
   justify-content: flex-start;
   align-items: stretch;
-  gap: 12px;
+  gap: var(--sc-gap-sm);
   padding: 16px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .header {
@@ -22,9 +22,11 @@
 }
 
 .sectionTitle {
-  color: #f4f7ff;
+  margin: 0;
+  color: var(--sc-title);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 .hint {
@@ -57,11 +59,11 @@
   gap: 8px;
   padding: 14px;
 
-  background-color: rgba(6, 20, 47, 0.55);
-  border: 1px solid rgba(50, 69, 104, 0.7);
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
   /* 심각도 색은 왼쪽 띠로만 드러냅니다. */
-  border-left: 3px solid #324568;
-  border-radius: 6px;
+  border-left: 3px solid var(--sc-line-strong);
+  border-radius: var(--sc-radius-card);
 }
 
 .cardHead {
@@ -92,9 +94,10 @@
 }
 
 .title {
-  color: #f4f7ff;
+  color: var(--sc-title);
   font-size: 15px;
   font-weight: 700;
+  line-height: 1.45;
 }
 
 .badge {
@@ -126,20 +129,20 @@
 /* ── 심각도 4단계 ── */
 /* 왼쪽 띠와 배지에 함께 적용됩니다. */
 .info {
-  border-left-color: #3ee7a9;
+  border-left-color: var(--sc-accent);
 
   .badge {
-    color: #091a36;
-    background-color: #3ee7a9;
+    color: #06142f;
+    background-color: var(--sc-accent);
   }
 }
 
 .caution {
-  border-left-color: #f7c873;
+  border-left-color: var(--sc-gold);
 
   .badge {
-    color: #091a36;
-    background-color: #f7c873;
+    color: #06142f;
+    background-color: var(--sc-gold);
   }
 }
 
@@ -147,24 +150,24 @@
   border-left-color: #ff9f43;
 
   .badge {
-    color: #091a36;
+    color: #06142f;
     background-color: #ff9f43;
   }
 }
 
 .danger {
-  border-left-color: #ef4444;
+  border-left-color: var(--sc-danger);
   background-color: rgba(239, 68, 68, 0.08);
 
   .badge {
     color: #ffffff;
-    background-color: #ef4444;
+    background-color: var(--sc-danger);
   }
 }
 
 /* 이미 해제된 특보. 정보는 남기되 발효 중인 것과 확실히 구분합니다. */
 .cancelled {
-  border-left-color: #324568;
+  border-left-color: var(--sc-line-strong);
   opacity: 0.55;
 
   .title {
@@ -174,6 +177,6 @@
 
   .badge {
     color: rgba(213, 220, 237, 0.85);
-    background-color: #324568;
+    background-color: var(--sc-surface-hover);
   }
 }

@@ -75,7 +75,7 @@ public class CampingFilterService {
             minLat, maxLat, minLng, maxLng
         );
 
-        // ── 2) 쉼표 필드 필터: 야영장구분 OR, 부대시설 AND ───────────
+        // ── 2) 쉼표 필드 필터: 야영장 구분 OR, 부대시설 AND ───────────
         List<String> induty = normalize(req.induty());
         List<String> sbrs = normalize(req.sbrs());
 

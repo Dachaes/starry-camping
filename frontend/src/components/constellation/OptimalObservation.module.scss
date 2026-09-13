@@ -9,16 +9,17 @@
   box-sizing: border-box;
   padding: 20px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .title {
   margin: 0;
-  color: #f4f7ff;
-  font-size: 20px;
+  color: var(--sc-accent);
+  font-size: 16px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 .header {
@@ -29,7 +30,7 @@
 
 .description {
   margin: 0;
-  color: rgb(244 247 255 / 62%);
+  color: var(--sc-muted);
   font-size: 14px;
   line-height: 1.45;
 }
@@ -50,9 +51,9 @@
   box-sizing: border-box;
   padding: 14px 16px;
 
-  background-color: rgb(7 15 32 / 62%);
-  border: 1px solid rgb(111 139 190 / 34%);
-  border-radius: 6px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
 }
 
 .cardIcon {
@@ -64,12 +65,12 @@
   width: 34px;
   height: 34px;
 
-  color: #f7c873;
+  color: var(--sc-accent-soft);
   font-size: 18px;
 
-  background-color: rgb(247 200 115 / 14%);
-  border: 1px solid rgb(247 200 115 / 35%);
-  border-radius: 6px;
+  background-color: rgb(62 231 169 / 10%);
+  border: 1px solid rgb(62 231 169 / 30%);
+  border-radius: var(--sc-radius-control);
 }
 
 .cardText {
@@ -124,7 +125,7 @@
 .tipList li::before {
   content: "·";
   flex: 0 0 auto;
-  color: #f7c873;
+  color: var(--sc-accent);
   font-size: 18px;
   line-height: 1;
 }

@@ -8,17 +8,39 @@
   justify-content: flex-start;
   align-items: stretch;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
   padding: 16px;
-  gap: 12px;
+  gap: var(--sc-gap-sm);
 }
 
 .loading {
   display: grid;
   place-items: center;
   min-height: 160px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--sc-accent);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.resultCount {
+  color: var(--sc-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .imageLoading {
@@ -35,7 +57,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc(260px * 2 / 3);
-  gap: 14px;
+  gap: var(--sc-gap-sm);
   list-style: none;
   padding: 0 0 8px;
   margin: 0;
@@ -48,9 +70,9 @@
   min-width: 0;
   height: 160px;
   overflow: hidden;
-  background: #0c203f;
-  border: 1px solid #324568;
-  border-radius: 10px;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
 }
 
 .cardLink {
@@ -62,11 +84,11 @@
   text-decoration: none;
 
   &:hover {
-    background: #153052;
+    background: var(--sc-surface-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid #8ce4c3;
+    outline: 2px solid var(--sc-accent-soft);
     outline-offset: -2px;
   }
 }
@@ -74,7 +96,7 @@
 .thumbnail {
   position: relative;
   min-height: 0;
-  background: #06142f;
+  background: var(--sc-panel-flat);
 
   img {
     object-fit: cover;
@@ -91,8 +113,9 @@
 
 .cardName {
   margin: 0;
-  color: #f4f7ff;
+  color: var(--sc-title);
   font-size: 14px;
+  font-weight: 700;
   line-height: 1.4;
   overflow: hidden;
   display: -webkit-box;
@@ -103,7 +126,7 @@
 
 .distance {
   margin: 0;
-  color: rgba(213, 220, 237, 0.65);
+  color: var(--sc-muted);
   font-size: 12px;
   line-height: 1.25;
 }
@@ -121,10 +144,10 @@
 .label {
   flex-shrink: 0;
   padding: 1px 6px;
-  border: 1px solid rgba(62, 231, 169, 0.25);
-  border-radius: 4px;
-  background: rgba(62, 231, 169, 0.08);
-  color: #8ce4c3;
+  border: 1px solid rgb(62 231 169 / 25%);
+  border-radius: 6px;
+  background: rgb(62 231 169 / 8%);
+  color: var(--sc-accent-soft);
   font-size: 11px;
   line-height: 1.4;
 }
@@ -138,10 +161,10 @@
 
 .section button {
   padding: 6px 12px;
-  color: #f4f7ff;
-  background: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  color: var(--sc-title);
+  background: var(--sc-panel-flat);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
   cursor: pointer;
 
   &:disabled {

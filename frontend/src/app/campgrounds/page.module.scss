@@ -7,22 +7,22 @@
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  gap: 12px;
-  padding: 36px 32px;
+  gap: var(--sc-gap);
+  padding: var(--sc-page-top) var(--sc-page-x) 48px;
 
-  color: hsla(216, 20%, 95%, 0.85);
-  background:
-    radial-gradient(circle at 20% 20%, rgb(50 86 160 / 30%), transparent 34%),
-    radial-gradient(circle at 80% 10%, rgb(180 108 41 / 20%), transparent 28%), #070b16;
+  color: var(--sc-text);
+  background: var(--sc-page-bg);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 /* 메인·안전 페이지와 같은 폭 */
 .contents {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sc-gap);
 
-  width: min(100%, 1280px);
+  width: min(100%, var(--sc-max-width));
   margin: 0 auto;
 }
 
@@ -31,7 +31,7 @@
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  gap: 12px;
+  gap: var(--sc-gap);
 
   width: 100%;
   min-width: 0;
@@ -50,17 +50,17 @@
   align-items: center;
   gap: 12px;
 
-  width: min(100%, 1280px);
+  width: min(100%, var(--sc-max-width));
   min-height: 320px;
   padding: 24px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .stateText {
-  color: rgba(213, 220, 237, 0.72);
+  color: var(--sc-muted-strong);
   font-size: 14px;
   text-align: center;
 }
@@ -75,10 +75,10 @@
   font-size: 13px;
   font-weight: 600;
 
-  background-color: #3b82f6;
-  border-radius: 4px;
+  background-color: var(--sc-accent-strong);
+  border-radius: var(--sc-radius-control);
 
   &:hover {
-    background-color: #2f6fdc;
+    background-color: var(--sc-accent);
   }
 }

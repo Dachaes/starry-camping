@@ -20,7 +20,7 @@ const SafetyMapView = dynamic(() => import("./SafetyMapView"), {
 
 const LEGEND = [
   { label: "응급실", color: "#ef4444" },
-  { label: "병원", color: "#f7c873" },
+  { label: "병원", color: "#dbba86" },
   { label: "약국", color: "#3ee7a9" },
 ];
 

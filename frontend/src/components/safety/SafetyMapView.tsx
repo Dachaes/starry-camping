@@ -17,7 +17,7 @@ import type { MedicalFacility } from "@/api/safety";
 // 왼쪽 목록의 배지 색과 동일하게 맞춥니다.
 const PIN_COLOR: Record<MedicalFacility["type"], string> = {
   EMERGENCY: "#ef4444",
-  HOSPITAL: "#f7c873",
+  HOSPITAL: "#dbba86",
   PHARMACY: "#3ee7a9",
 };
 

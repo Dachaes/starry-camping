@@ -65,7 +65,7 @@ export const useLocationStore = create<LocationStore>((set) => ({
       eupmyeondong: null,
     });
 
-    console.log("[location] 위치 요청 시작");
+    // console.log("[location] 위치 요청 시작");
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
@@ -81,7 +81,7 @@ export const useLocationStore = create<LocationStore>((set) => ({
 
         set(nextLocation);
 
-        console.log("[location] 위치 요청 성공", nextLocation);
+        // console.log("[location] 위치 요청 성공", nextLocation);
 
         try {
           const response = await fetch(
@@ -106,7 +106,7 @@ export const useLocationStore = create<LocationStore>((set) => ({
             regionError: null,
           });
 
-          console.log("[location] 지역 정보 조회 성공", region);
+          // console.log("[location] 지역 정보 조회 성공", region);
         } catch (error) {
           set({
             regionError:
@@ -126,7 +126,7 @@ export const useLocationStore = create<LocationStore>((set) => ({
 
         set(nextError);
 
-        console.error("[location] 위치 요청 실패", nextError);
+        // console.error("[location] 위치 요청 실패", nextError);
       },
 
       {

@@ -43,7 +43,7 @@ export default function CampgroundMapView({ name, latitude, longitude }: Props) 
       <CircleMarker
         center={[latitude, longitude]}
         radius={9}
-        pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }}
+        pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#62b8e9", fillOpacity: 1 }}
       >
         <Popup>
           <strong className={styles.popupName}>{name}</strong>

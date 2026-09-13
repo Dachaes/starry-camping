@@ -31,11 +31,11 @@ export default function WeatherForecastCard() {
 
         const data = await getHourlyWeather(latitude, longitude, 1);
 
-        console.log("[weather] 조회 성공", data);
+        // console.log("[weather] 조회 성공", data);
 
         setWeather(data);
-      } catch (error) {
-        console.error("[weather] 조회 실패", error);
+      } catch {
+        // console.error("[weather] 조회 실패", error);
       } finally {
         setIsLoading(false);
       }

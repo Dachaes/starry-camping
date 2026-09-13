@@ -4,18 +4,20 @@
 
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: var(--sc-gap-sm);
   padding: 16px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .title {
-  color: #f4f7ff;
+  margin: 0;
+  color: var(--sc-title);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 /* 안전 페이지 탭과 같은 표현 */
@@ -24,9 +26,9 @@
   gap: 6px;
   padding: 4px;
 
-  background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 6px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
 }
 
 .tab {
@@ -42,7 +44,7 @@
 
   background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   transition:
     color 160ms ease,
@@ -58,11 +60,11 @@
 
 .activeTab {
   color: #ffffff;
-  background-color: #324568;
+  background-color: var(--sc-surface-hover);
 
   &:hover,
   &:focus-visible {
-    background-color: #324568;
+    background-color: var(--sc-surface-hover);
   }
 }
 
@@ -100,9 +102,9 @@
   font-size: 13px;
   line-height: 1.5;
 
-  background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 6px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
 
   /* 앞의 작은 별 표시 */
   &::before {
@@ -114,7 +116,7 @@
     width: 6px;
     height: 6px;
 
-    background-color: #539ff2;
+    background-color: var(--sc-blue);
     border-radius: 50%;
   }
 }
@@ -122,6 +124,6 @@
 /* 오늘 조건에서 뽑은 팁은 노란 점으로 구분 */
 .tonight {
   &::before {
-    background-color: #facc15;
+    background-color: var(--sc-accent);
   }
 }

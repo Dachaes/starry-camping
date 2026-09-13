@@ -55,7 +55,7 @@ export default function Footer() {
             ))}
           </nav>
 
-          <section className={styles.download} aria-label="app download">
+          {/* <section className={styles.download} aria-label="app download">
             <h2>{"\uC571 \uB2E4\uC6B4\uB85C\uB4DC \uC900\uBE44 \uC911"}</h2>
             <div className={styles.storeButtons}>
               <span className={styles.storeButton} aria-disabled="true">
@@ -78,7 +78,7 @@ export default function Footer() {
                 <span>Google Play</span>
               </span>
             </div>
-          </section>
+          </section> */}
         </div>
 
         <div className={styles.bottom}>

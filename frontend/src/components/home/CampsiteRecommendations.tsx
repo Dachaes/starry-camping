@@ -83,7 +83,7 @@ export default function CampsiteRecommendations({ campsites }: CampsiteRecommend
           <h2>별 보기 좋은 주변 캠핑장</h2>
         </div>
 
-        <Link href="/campgrounds">더보기</Link>
+        <Link href="/map">더보기</Link>
       </div>
 
       <div className={styles.campsiteGrid}>

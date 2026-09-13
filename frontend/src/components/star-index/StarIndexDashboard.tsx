@@ -336,7 +336,9 @@ export default function StarIndexDashboard() {
         )}
 
         <section className={styles.section} aria-labelledby="metrics-title">
-          <h2 id="metrics-title">1. 지수 구성 요소 상세</h2>
+          <div className={styles.sectionHeading}>
+            <h2 id="metrics-title">지수 구성 요소 상세</h2>
+          </div>
           <div className={styles.metrics}>
             {metrics.map((metric) => (
               <article className={`${styles.panel} ${styles.metric}`} key={metric.title}>
@@ -358,13 +360,13 @@ export default function StarIndexDashboard() {
 
         <div className={styles.forecastGrid}>
           <section className={styles.section} aria-labelledby="hourly-title">
-            <div className={styles.sectionHeading}>
-              <h2 id="hourly-title">2. {expanded ? "3일 시간별 예보" : "오늘 밤 시간별 예보"}</h2>
-              <button onClick={() => setExpanded(!expanded)}>
-                {expanded ? "오늘 밤만" : "3일 예보 더보기"} ›
-              </button>
-            </div>
             <div className={`${styles.panel} ${styles.tablePanel}`}>
+              <div className={styles.sectionHeading}>
+                <h2 id="hourly-title">{expanded ? "3일 시간별 예보" : "오늘 밤 시간별 예보"}</h2>
+                <button onClick={() => setExpanded(!expanded)}>
+                  {expanded ? "오늘 밤만" : "3일 예보 더보기"} ›
+                </button>
+              </div>
               <QueryStatus query={hourly} label="시간별 예보" />
               {hourly.data &&
                 (hours.length ? (
@@ -448,8 +450,10 @@ export default function StarIndexDashboard() {
             <p className={styles.footnote}>기상청 예보 · 미래 별 보기 지수는 제공되지 않습니다.</p>
           </section>
           <section className={styles.section} aria-labelledby="daily-title">
-            <h2 id="daily-title">3. 3일 미리보기</h2>
             <div className={`${styles.panel} ${styles.dailyPanel}`}>
+              <div className={styles.sectionHeading}>
+                <h2 id="daily-title">3일 미리보기</h2>
+              </div>
               <QueryStatus query={hourly} label="3일 예보" />
               {hourly.data && (
                 <div className={styles.days}>
@@ -491,9 +495,11 @@ export default function StarIndexDashboard() {
 
         <div className={styles.twoColumns}>
           <section className={styles.panel} aria-labelledby="ranking-title">
-            <h2 id="ranking-title">
-              4. 관측지 비교 <small>별 보기 좋은 캠핑장</small>
-            </h2>
+            <div className={styles.sectionHeading}>
+              <h2 id="ranking-title">
+                관측지 비교 <small>별 보기 좋은 캠핑장</small>
+              </h2>
+            </div>
             <div className={styles.filters}>
               <label>
                 지역{" "}
@@ -599,7 +605,9 @@ export default function StarIndexDashboard() {
         <div className={styles.bottomGrid}>
           <AlertPreferences />
           <section className={styles.panel} aria-labelledby="comparison-title">
-            <h2 id="comparison-title">7. 주요 관측지 별 보기 지수 비교</h2>
+            <div className={styles.sectionHeading}>
+              <h2 id="comparison-title">주요 관측지 별 보기 지수 비교</h2>
+            </div>
             <QueryStatus query={top} label="비교 관측지" />
             <div
               className={styles.comparison}

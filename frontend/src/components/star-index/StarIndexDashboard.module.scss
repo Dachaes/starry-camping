@@ -60,12 +60,14 @@
     font-size: 16px;
     font-weight: 700;
     line-height: 1.5;
-    margin-bottom: 12px;
+    margin: 0;
   }
   h2 small {
-    font-weight: 400;
+    display: inline-block;
+    margin-left: 8px;
+    font-weight: 500;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
   }
   h3 {
     font-size: 12px;
@@ -82,11 +84,12 @@
 .intro {
   position: relative;
   padding: 10px 0 24px;
+  margin-bottom: 48px;
   overflow: hidden;
   h1 {
     font-size: clamp(28px, 3vw, 38px);
     line-height: 1.5;
-    letter-spacing: -1px;
+    letter-spacing: 0;
     span {
       font-size: 23px;
       color: #80bddd;
@@ -96,6 +99,8 @@
   > p:last-of-type {
     color: var(--muted);
     margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.5;
   }
 }
 .eyebrow {
@@ -199,7 +204,7 @@
     -webkit-text-fill-color: transparent;
     font-size: clamp(55px, 6.5vw, 88px);
     line-height: 1.15;
-    letter-spacing: -3px;
+    letter-spacing: 0;
     font-weight: 800;
   }
   > span {
@@ -303,20 +308,26 @@
 }
 .sectionHeading {
   display: flex;
-  gap: 12px;
-  align-items: center;
+  gap: 16px;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   h2 {
     margin: 0;
+    color: #3ee7a9;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
   }
   button {
+    min-height: 30px;
+    border-radius: 20px;
     font-size: 11px;
     flex-shrink: 0;
   }
 }
 .tablePanel {
-  padding: 10px;
+  padding: 18px;
 }
 .tableScroll {
   overflow-x: auto;
@@ -368,7 +379,7 @@
   margin-top: 8px;
 }
 .dailyPanel {
-  padding: 16px 12px 12px;
+  padding: 18px;
 }
 .days {
   display: grid;

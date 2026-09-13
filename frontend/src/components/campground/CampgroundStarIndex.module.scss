@@ -4,12 +4,12 @@
 
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sc-gap-sm);
   padding: 16px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .header {
@@ -20,14 +20,16 @@
 }
 
 .title {
-  color: #f4f7ff;
+  margin: 0;
+  color: var(--sc-title);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 .moreLink {
   flex: none;
-  color: rgb(213 220 237 / 72%);
+  color: var(--sc-muted);
   font-size: 12px;
   white-space: nowrap;
 
@@ -65,9 +67,9 @@
   gap: 2px;
   padding: 10px;
 
-  background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 6px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
 }
 
 .arcWrap {
@@ -84,7 +86,7 @@
 
 .arcTrack {
   fill: none;
-  stroke: rgb(50 69 104 / 45%);
+  stroke: rgb(139 166 209 / 24%);
   stroke-width: 13;
   stroke-linecap: round;
 }
@@ -114,15 +116,15 @@
   gap: 2px;
 
   strong {
-    color: #f4f7ff;
+      color: var(--sc-title);
     font-size: 38px;
     font-weight: 800;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
 
   span {
-    color: rgb(213 220 237 / 72%);
+    color: var(--sc-muted);
     font-size: 14px;
   }
 }
@@ -133,7 +135,7 @@
 }
 
 .gaugeNote {
-  color: rgb(213 220 237 / 56%);
+  color: var(--sc-muted);
   font-size: 11px;
   text-align: center;
 }
@@ -155,22 +157,24 @@
   gap: 4px;
   padding: 16px 10px;
 
-  background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 6px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
   text-align: center;
 }
 
 .cardTitle {
-  color: rgb(213 220 237 / 56%);
+  color: var(--sc-muted);
   font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 /* star-index 페이지 지표 카드와 같은 아이콘 표현 */
 .cardIcon {
   display: block;
   height: 38px;
-  color: #86caff;
+  color: var(--sc-blue-soft);
   font-size: 28px;
   line-height: 38px;
   text-shadow: 0 0 18px #62a9ff50;
@@ -182,11 +186,11 @@
   justify-content: center;
   gap: 3px;
 
-  color: #f4f7ff;
+  color: var(--sc-title);
   font-size: 26px;
   font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .cardEmoji {
@@ -195,13 +199,13 @@
 }
 
 .cardUnit {
-  color: rgb(213 220 237 / 72%);
+  color: var(--sc-muted);
   font-size: 13px;
   font-weight: 600;
 }
 
 .cardSub {
-  color: rgb(213 220 237 / 82%);
+  color: var(--sc-muted-strong);
   font-size: 12px;
 }
 

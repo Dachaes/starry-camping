@@ -4,11 +4,11 @@
   min-height: 260px;
   overflow: hidden;
 
-  background-color: #091a36;
+  background-color: var(--sc-panel-flat);
   background-position: center;
   background-size: cover;
-  border: 1px solid #324568;
-  border-radius: 6px;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .overlay {
@@ -44,7 +44,7 @@
 }
 
 .back {
-  color: rgb(213 220 237 / 72%);
+  color: var(--sc-muted);
   font-size: 13px;
 
   &:hover {
@@ -59,7 +59,7 @@
 }
 
 .region {
-  color: rgb(213 220 237 / 72%);
+  color: var(--sc-muted);
   font-size: 14px;
 }
 
@@ -70,21 +70,21 @@
   font-size: 11px;
   font-weight: 700;
 
-  background-color: #ef4444;
+  background-color: var(--sc-danger);
   border-radius: 999px;
 }
 
 .name {
-  color: #f4f7ff;
+  color: var(--sc-title);
   font-size: 34px;
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-shadow: 0 2px 18px rgb(2 7 22 / 70%);
 }
 
 .lineIntro {
-  color: rgb(213 220 237 / 82%);
+  color: var(--sc-muted-strong);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -103,8 +103,8 @@
   font-size: 12px;
   font-weight: 600;
 
-  background-color: rgb(9 26 54 / 70%);
-  border: 1px solid #324568;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
   border-radius: 999px;
 }
 
@@ -124,11 +124,11 @@
 
   dt {
     flex: 0 0 40px;
-    color: rgb(213 220 237 / 56%);
+      color: var(--sc-muted);
   }
 
   dd {
-    color: rgb(213 220 237 / 88%);
+    color: var(--sc-muted-strong);
   }
 }
 
@@ -145,13 +145,13 @@
   min-height: 36px;
   padding: 0 16px;
 
-  color: rgb(213 220 237 / 88%);
+  color: var(--sc-muted-strong);
   font-size: 13px;
   font-weight: 600;
 
-  background-color: rgb(9 26 54 / 80%);
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
   transition:
     color 160ms ease,
     background-color 160ms ease;
@@ -164,11 +164,11 @@
 
 .primaryAction {
   color: #ffffff;
-  background-color: #3b82f6;
-  border-color: #3b82f6;
+  background-color: var(--sc-accent-strong);
+  border-color: var(--sc-accent-strong);
 
   &:hover {
-    background-color: #2f6fdc;
+    background-color: var(--sc-accent);
   }
 }
 

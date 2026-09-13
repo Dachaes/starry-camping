@@ -6,12 +6,12 @@
   flex-direction: column;
   justify-content: flex-start;
   align-items: stretch;
-  gap: 12px;
+  gap: var(--sc-gap-sm);
   padding: 16px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .header {
@@ -23,9 +23,11 @@
 }
 
 .title {
-  color: #f4f7ff;
+  margin: 0;
+  color: var(--sc-title);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 .legend {
@@ -45,8 +47,8 @@
   font-size: 12px;
   font-weight: 600;
 
-  background-color: rgba(6, 20, 47, 0.7);
-  border: 1px solid #324568;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
   border-radius: 999px;
 }
 
@@ -62,15 +64,15 @@
   min-height: 360px;
 
   overflow: hidden;
-  border: 1px solid rgba(50, 69, 104, 0.7);
-  border-radius: 6px;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
 }
 
 .map {
   width: 100%;
   height: 100%;
   min-height: 360px;
-  background-color: #06142f;
+  background-color: var(--sc-panel-flat);
 }
 
 .mapFallback {
@@ -84,7 +86,7 @@
   color: rgba(213, 220, 237, 0.6);
   font-size: 13px;
   text-align: center;
-  background-color: #06142f;
+  background-color: var(--sc-panel-flat);
 }
 
 .hint {
@@ -114,14 +116,14 @@
     width: 30px;
     height: 30px;
 
-    color: #f4f7ff;
+    color: var(--sc-title);
     font: inherit;
     font-size: 15px;
     line-height: 1;
 
-    background-color: rgba(9, 26, 54, 0.92);
-    border: 1px solid #324568;
-    border-radius: 5px;
+    background-color: var(--sc-surface);
+    border: 1px solid var(--sc-line);
+    border-radius: var(--sc-radius-control);
     cursor: pointer;
     transition:
       background-color 160ms ease,
@@ -129,7 +131,7 @@
 
     &:hover,
     &:focus-visible {
-      background-color: #324568;
+      background-color: var(--sc-surface-hover);
       border-color: rgba(152, 184, 255, 0.6);
       outline: none;
     }
@@ -154,7 +156,7 @@
   width: 16px;
   height: 16px;
 
-  background-color: #3b82f6;
+  background-color: var(--sc-blue);
   border: 3px solid #ffffff;
   border-radius: 999px;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
@@ -165,8 +167,8 @@
 .map :global(.leaflet-popup-content-wrapper),
 .map :global(.leaflet-popup-tip) {
   color: #f4f7ff;
-  background-color: #091a36;
-  border: 1px solid #324568;
+  background-color: var(--sc-panel-flat);
+  border: 1px solid var(--sc-line);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -200,9 +202,10 @@
 }
 
 .popupName {
-  color: #f4f7ff;
+  color: var(--sc-title);
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .popupLine {
@@ -214,7 +217,7 @@
   margin-top: 5px;
   padding: 5px 0;
 
-  color: #74a7ff;
+  color: var(--sc-blue-soft);
   font-size: 12px;
   font-weight: 700;
   text-decoration: underline;

@@ -34,7 +34,12 @@ export default function Campsite({
 }: CampsiteProps) {
   return (
     <section className={styles.section} aria-label="캠핑장 검색 결과" aria-busy={isLoading}>
-      <b>캠핑장 검색 결과{!isLoading && !isError ? `  ${totalElements}개` : ""}</b>
+      <div className={styles.sectionHeader}>
+        <b className={styles.sectionTitle}>캠핑장 검색</b>
+        {!isLoading && !isError ? (
+          <span className={styles.resultCount}>결과 {totalElements}개</span>
+        ) : null}
+      </div>
       {description && <p>{description}</p>}
       {isLoading ? (
         <div className={styles.loading}>

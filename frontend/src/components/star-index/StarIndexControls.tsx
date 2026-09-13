@@ -204,7 +204,9 @@ export function AlertPreferences() {
   );
   return (
     <section className={styles.panel} aria-labelledby="alerts-title">
-      <h2 id="alerts-title">6. 별 보기 지수 알림 설정</h2>
+      <div className={styles.sectionHeading}>
+        <h2 id="alerts-title">별 보기 지수 알림 설정</h2>
+      </div>
       <p className={styles.muted}>원하는 관측 조건을 이 브라우저에 저장하세요.</p>
       <div className={styles.alertFields}>
         <label className={styles.inline}>

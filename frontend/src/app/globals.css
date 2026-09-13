@@ -77,6 +77,36 @@
   --scrollbar-track: #06142f;
   --scrollbar-thumb: #4a6389;
   --scrollbar-thumb-hover: #7496c4;
+  --sc-page-bg:
+    radial-gradient(ellipse at 80% 0, rgb(16 51 99 / 53%), transparent 32%),
+    radial-gradient(ellipse at 8% 55%, rgb(17 55 108 / 20%), transparent 40%),
+    linear-gradient(170deg, #030b1c, #061630 65%, #031127);
+  --sc-text: #eaf1ff;
+  --sc-title: #f4f7ff;
+  --sc-muted: #97a9c4;
+  --sc-muted-strong: #b6c6dc;
+  --sc-line: rgb(139 166 209 / 20%);
+  --sc-line-strong: rgb(139 166 209 / 34%);
+  --sc-panel: linear-gradient(135deg, rgb(19 37 66 / 83%), rgb(7 24 49 / 80%));
+  --sc-panel-flat: #091b33;
+  --sc-surface: rgb(7 15 32 / 62%);
+  --sc-surface-strong: rgb(10 27 52 / 86%);
+  --sc-surface-hover: #153556;
+  --sc-accent: #3ee7a9;
+  --sc-accent-soft: #8ce4c3;
+  --sc-accent-strong: #65b89d;
+  --sc-blue: #62b8e9;
+  --sc-blue-soft: #86caff;
+  --sc-gold: #dbba86;
+  --sc-danger: #ef4444;
+  --sc-radius-panel: 14px;
+  --sc-radius-card: 10px;
+  --sc-radius-control: 8px;
+  --sc-gap: 18px;
+  --sc-gap-sm: 12px;
+  --sc-page-x: 32px;
+  --sc-page-top: 38px;
+  --sc-max-width: 1280px;
 }
 
 @media (prefers-color-scheme: dark) {

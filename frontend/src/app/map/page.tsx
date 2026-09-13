@@ -21,6 +21,7 @@ export default function MapPage() {
 function MapContent() {
   const searchParams = useSearchParams();
   const region = getFirstValue(searchParams.get("region"));
+  const keyword = getFirstValue(searchParams.get("keyword"));
   const type = getFirstValue(searchParams.get("type"));
   const radiusValue = Number(getFirstValue(searchParams.get("radius")));
   const radius = Number.isFinite(radiusValue) && radiusValue > 0 ? radiusValue : undefined;
@@ -33,8 +34,9 @@ function MapContent() {
       </div>
       <div className={styles.contents}>
         <CampingResults
-          key={`${region ?? "all"}-${searchParams.size === 0}`}
+          key={`${region ?? "all"}-${keyword ?? "none"}-${searchParams.size === 0}`}
           region={region}
+          initialKeyword={keyword}
           nearby={searchParams.size === 0}
         />
       </div>

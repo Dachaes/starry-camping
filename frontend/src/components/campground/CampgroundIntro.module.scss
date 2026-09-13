@@ -4,18 +4,20 @@
 
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sc-gap-sm);
   padding: 16px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .title {
-  color: #f4f7ff;
+  margin: 0;
+  color: var(--sc-title);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 /* 테마는 개수가 많아 칩으로 */
@@ -38,13 +40,13 @@
 .theme {
   padding: 3px 9px;
 
-  color: rgb(213 220 237 / 88%);
+  color: var(--sc-muted-strong);
   font-size: 12px;
   font-weight: 600;
 
-  background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 999px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: 20px;
 }
 
 /* 세로로만 길어져서 두 칸으로. 값이 긴 항목은 알아서 줄바꿈 */
@@ -65,13 +67,13 @@
 
 .rowLabel {
   flex: 0 0 62px;
-  color: rgb(213 220 237 / 56%);
+  color: var(--sc-muted);
 }
 
 .rowValue {
   flex: 1 0 0;
   min-width: 0;
-  color: rgb(213 220 237 / 88%);
+  color: var(--sc-muted-strong);
 }
 
 /* 부대시설. 필수 4종은 없어도 자리를 두고, 나머지는 있을 때만 같은 타일로 */
@@ -82,7 +84,7 @@
 }
 
 .facilitiesLabel {
-  color: rgb(213 220 237 / 56%);
+  color: var(--sc-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -105,9 +107,9 @@
   min-width: 0;
   padding: 9px 3px;
 
-  background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 6px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
 }
 
 .tileIcon {
@@ -118,7 +120,7 @@
 .tileName {
   min-width: 0;
 
-  color: rgb(213 220 237 / 88%);
+  color: var(--sc-muted-strong);
   font-size: 10.5px;
   line-height: 1.3;
   text-align: center;
@@ -143,13 +145,13 @@
   overflow-y: auto;
   padding: 12px;
 
-  color: rgb(213 220 237 / 72%);
+  color: var(--sc-muted);
   font-size: 13px;
   line-height: 1.7;
 
-  background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 6px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
 
   &::-webkit-scrollbar {
     width: 6px;

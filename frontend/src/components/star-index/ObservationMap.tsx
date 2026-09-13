@@ -62,7 +62,7 @@ export default function ObservationMap({
   return (
     <>
       <div className={styles.sectionHeading}>
-        <h2>5. 추천 관측지 지도</h2>
+        <h2>추천 관측지 지도</h2>
         <button onClick={() => setList(!list)}>{list ? "지도 보기" : "목록 보기"} ›</button>
       </div>
       <p className={styles.muted}>전국 상위 관측지 · 위치를 누르면 상세 정보가 바뀝니다.</p>

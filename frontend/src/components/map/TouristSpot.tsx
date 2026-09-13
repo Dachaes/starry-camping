@@ -74,7 +74,9 @@ export default function TouristSpot({
   });
   return (
     <section className={styles.section} aria-label="주변 관광지">
-      <b>주변 관광지</b>
+      <div className={styles.sectionHeader}>
+        <b className={styles.sectionTitle}>주변 관광지</b>
+      </div>
       {waiting ? (
         <div className={styles.loading}>
           <Spinner label="조회 기준 위치를 확인하는 중" />

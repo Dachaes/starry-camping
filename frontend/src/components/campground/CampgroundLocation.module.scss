@@ -4,18 +4,20 @@
 
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--sc-gap-sm);
   padding: 16px;
 
-  background-color: #091a36;
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
 }
 
 .title {
-  color: #f4f7ff;
+  margin: 0;
+  color: var(--sc-title);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 .info {
@@ -25,13 +27,13 @@
 }
 
 .address {
-  color: rgb(213 220 237 / 88%);
+  color: var(--sc-muted-strong);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .coordinate {
-  color: rgb(213 220 237 / 46%);
+  color: var(--sc-muted);
   font-size: 12px;
 }
 
@@ -44,8 +46,8 @@
   line-height: 1.6;
 
   background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 6px;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
 }
 
 /* 남은 공간을 지도가 채운다 */
@@ -55,8 +57,8 @@
   min-height: 220px;
   overflow: hidden;
 
-  border: 1px solid rgb(50 69 104 / 70%);
-  border-radius: 6px;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
 }
 
 .map,
@@ -68,7 +70,7 @@
 }
 
 .map {
-  background-color: #06142f;
+  background-color: var(--sc-panel-flat);
 }
 
 .mapFallback {
@@ -76,7 +78,7 @@
   justify-content: center;
   align-items: center;
 
-  color: rgb(213 220 237 / 72%);
+  color: var(--sc-muted);
   font-size: 13px;
   text-align: center;
 }
@@ -98,8 +100,8 @@
 .map :global(.leaflet-popup-content-wrapper),
 .map :global(.leaflet-popup-tip) {
   color: #f4f7ff;
-  background-color: #091a36;
-  border: 1px solid #324568;
+  background-color: var(--sc-panel-flat);
+  border: 1px solid var(--sc-line);
   box-shadow: 0 10px 24px rgb(0 0 0 / 45%);
 }
 
@@ -116,9 +118,10 @@
 }
 
 .popupName {
-  color: #f4f7ff;
+  color: var(--sc-title);
   font-size: 13px;
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .actions {
@@ -134,13 +137,13 @@
   align-items: center;
   min-height: 34px;
 
-  color: rgb(213 220 237 / 88%);
+  color: var(--sc-muted-strong);
   font-size: 13px;
   font-weight: 600;
 
-  background-color: rgb(6 20 47 / 70%);
-  border: 1px solid #324568;
-  border-radius: 4px;
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
   transition:
     color 160ms ease,
     background-color 160ms ease;
