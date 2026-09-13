@@ -4,14 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { useState } from "react";
 
-import { getNearbyWellness } from "@/api/wellness";
+import { getNearbyTourism, TOURISM_RADIUS_M, TOURISM_ROWS } from "@/api/tourism";
 import Spinner from "@/components/common/Spinner";
 
 import styles from "./TouristSpot.module.scss";
 
-import type { WellnessItem } from "@/api/wellness";
+import type { TourismItem } from "@/api/tourism";
 
-function TouristCard({ item, distanceLabel }: { item: WellnessItem; distanceLabel: string }) {
+function TouristCard({ item, distanceLabel }: { item: TourismItem; distanceLabel: string }) {
   const fallback = "/images/campsite-placeholder.svg";
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const url = item.firstImage2?.trim() || item.firstImage?.trim() || fallback;
@@ -27,6 +27,11 @@ function TouristCard({ item, distanceLabel }: { item: WellnessItem; distanceLabe
           sizes="174px"
           onError={() => setFailedImage(source)}
         />
+        {item.typeName && (
+          <span className={styles.badge} data-type={item.contentTypeId ?? undefined}>
+            {item.typeName}
+          </span>
+        )}
       </div>
       <div className={styles.info}>
         <h3 title={item.title}>{item.title}</h3>
@@ -65,11 +70,11 @@ export default function TouristSpot({
     Math.abs(longitude) <= 180 &&
     !(latitude === 0 && longitude === 0);
   const { data, isPending, isFetching, isError, refetch } = useQuery({
-    queryKey: ["wellness-nearby", latitude, longitude, 15000, 20],
+    queryKey: ["tourism-nearby", latitude, longitude, TOURISM_RADIUS_M, TOURISM_ROWS],
     enabled: hasCoordinates && !waiting,
     queryFn: ({ signal }) => {
       if (latitude === null || longitude === null) throw new Error("조회할 좌표가 없습니다.");
-      return getNearbyWellness(latitude, longitude, signal);
+      return getNearbyTourism(latitude, longitude, signal);
     },
   });
   return (

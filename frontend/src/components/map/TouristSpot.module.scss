@@ -74,6 +74,48 @@
   }
 }
 
+/* 관광 타입 배지. 사진 위에 얹어서 카드 높이는 그대로 둔다 */
+.badge {
+  --badge-color: #34d3af;
+
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  padding: 2px 7px;
+
+  color: var(--badge-color);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  background-color: rgb(6 20 47 / 82%);
+  border: 1px solid var(--badge-color);
+  border-radius: 999px;
+
+  /* 12 관광지는 기본색 */
+  &[data-type="14"] {
+    --badge-color: #a98bf5;
+  }
+
+  &[data-type="15"] {
+    --badge-color: #f2789f;
+  }
+
+  &[data-type="25"] {
+    --badge-color: #f5c451;
+  }
+
+  &[data-type="28"] {
+    --badge-color: #6fb1f5;
+  }
+
+  &[data-type="38"] {
+    --badge-color: #f29a53;
+  }
+}
+
 .info {
   min-width: 0;
   padding: 6px 10px;
