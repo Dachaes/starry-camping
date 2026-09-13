@@ -60,8 +60,8 @@ export default function CampgroundDetail({ campingId }: { campingId: number }) {
           latitude={data.mapY}
           longitude={data.mapX}
           waiting={false}
-          unavailableMessage="캐핑장 좌표가 없어 주변 관광지를 조회할 수 없습니다."
-          distanceLabel="캐핑장에서"
+          unavailableMessage="캠핑장 좌표가 없어 주변 관광지를 조회할 수 없습니다."
+          distanceLabel="캠핑장에서"
         />
       </div>
     </div>
