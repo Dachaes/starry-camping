@@ -1,5 +1,6 @@
 import { splitCodeList, textOrNull, type CampingDetail } from "@/api/campings";
 
+import CampgroundGallery from "./CampgroundGallery";
 import styles from "./CampgroundIntro.module.scss";
 
 type Row = { label: string; value: string };
@@ -197,7 +198,13 @@ export default function CampgroundIntro({ camping }: { camping: CampingDetail })
 
       {description ? <p className={styles.description}>{description}</p> : null}
 
-      {rows.length === 0 && chips.length === 0 && facilities.length === 0 && !description ? (
+      <CampgroundGallery images={camping.imageUrls} name={camping.name} />
+
+      {rows.length === 0 &&
+      chips.length === 0 &&
+      facilities.length === 0 &&
+      !description &&
+      !camping.imageUrls?.length ? (
         <p className={styles.empty}>등록된 소개 정보가 없습니다.</p>
       ) : null}
     </section>
