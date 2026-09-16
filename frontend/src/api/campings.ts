@@ -146,12 +146,12 @@ export function textOrNull(value: string | null | undefined) {
   return trimmed ? trimmed : null;
 }
 
-export async function getNearbyCampings(lat: number, lng: number, signal?: AbortSignal) {
+export async function getNearbyCampings(lat: number, lng: number, signal?: AbortSignal, size = 20) {
   const response = await apiRequest<{
     success: boolean;
     data: CampingItem[] | null;
     message: string | null;
-  }>("/api/v1/campings/nearby", { signal }, { lat, lng, radiusKm: 30, size: 20 });
+  }>("/api/v1/campings/nearby", { signal }, { lat, lng, radiusKm: 30, size });
   if (!response.success || !response.data) {
     throw new Error(response.message ?? "주변 캠핑장을 불러오지 못했습니다.");
   }
