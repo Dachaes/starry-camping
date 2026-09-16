@@ -27,6 +27,32 @@ export type CampingPage = {
 
 export type CampingFilterSort = "STAR_SCORE" | "DISTANCE" | "NAME";
 
+type CampingFilterItem = {
+  id: number;
+  contentId: string;
+  name: string;
+  lineIntro: string | null;
+  doNm: string | null;
+  sigunguNm: string | null;
+  addr1: string | null;
+  mapX: number | null;
+  mapY: number | null;
+  indutyList: string[] | null;
+  lctCl: string | null;
+  sbrsCl: string | null;
+  manageSttus: string | null;
+  mainImageUrl: string | null;
+  distanceKm: number | null;
+  starScore: number | null;
+  starGrade: string | null;
+};
+
+type CampingFilterResult = {
+  totalMatched: number;
+  returned: number;
+  items: CampingFilterItem[];
+};
+
 export type CampingFilterParams = {
   doNm?: string;
   sigunguNm?: string;
@@ -186,14 +212,31 @@ export async function searchCampings(keyword: string, page: number, signal?: Abo
 export async function filterCampings(params: CampingFilterParams, signal?: AbortSignal) {
   const response = await apiRequest<{
     success: boolean;
-    data: CampingItem[] | null;
+    data: CampingFilterResult | null;
     message: string | null;
   }>("/api/v1/campings/filter", { signal }, params);
 
   if (!response.success || !response.data) {
     throw new Error(response.message ?? "캠핑장 조건 검색 결과를 불러오지 못했습니다.");
   }
-  return response.data;
+
+  return response.data.items.map((item): CampingItem => ({
+    id: item.id,
+    contentId: item.contentId,
+    name: item.name,
+    lineIntro: item.lineIntro,
+    doNm: item.doNm,
+    sigunguNm: item.sigunguNm,
+    addr1: item.addr1,
+    mapX: item.mapX,
+    mapY: item.mapY,
+    indutyList: item.indutyList?.join(",") ?? null,
+    facilityDivNm: null,
+    sbrsCl: item.sbrsCl,
+    animalCmgCl: null,
+    resveCl: null,
+    thumbnailUrl: item.mainImageUrl,
+  }));
 }
 
 export async function getCampings(region: string | undefined, page: number, signal?: AbortSignal) {
