@@ -9,7 +9,9 @@ export default function HeroSection() {
         <h1 id="hero-title">
           오늘 밤,
           <br />
-          <span>별이 잘 보이는 캠핑장</span>을
+          <span className={styles.heroTitlePhrase}>
+            <span className={styles.heroTitleHighlight}>별이 잘 보이는 캠핑장</span>을
+          </span>
           <br />
           찾아보세요
         </h1>

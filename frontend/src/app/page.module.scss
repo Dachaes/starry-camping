@@ -77,13 +77,17 @@
 }
 
 .hero h1 {
-  font-size: clamp(42px, 5vw, 68px);
+  font-size: clamp(42px, 5vw, 64px);
   font-weight: 900;
   line-height: 1.12;
+}
 
-  span {
-    color: var(--sc-blue-soft);
-  }
+.heroTitlePhrase {
+  white-space: nowrap;
+}
+
+.heroTitleHighlight {
+  color: var(--sc-blue-soft);
 }
 
 .heroDescription {
@@ -98,8 +102,9 @@
 .searchPanel {
   display: flex;
   // grid-template-columns: 1.1fr 1.1fr 1fr 0.7fr auto;
+  justify-content: space-between;
   gap: var(--sc-gap-sm);
-  width: min(107%, 760px);
+  width: 100%;
   margin-top: 0;
   padding: 14px;
   border: 1px solid var(--sc-line);
@@ -371,9 +376,9 @@
     display: grid;
     place-items: center;
     min-height: 118px;
-  border: 1px solid var(--sc-line);
-  border-radius: var(--sc-radius-card);
-  background: var(--sc-surface);
+    border: 1px solid var(--sc-line);
+    border-radius: var(--sc-radius-card);
+    background: var(--sc-surface);
   }
 
   span,
@@ -591,7 +596,14 @@
 }
 
 .recommendSection {
-  padding-bottom: 18px;
+  padding: 16px;
+}
+
+.recommendationContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-gap-sm);
+  min-width: 0;
 }
 
 .campsiteGrid {
