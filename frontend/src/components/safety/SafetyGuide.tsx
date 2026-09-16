@@ -172,7 +172,6 @@ export default function SafetyGuide() {
     <section className={styles.section} aria-label="안전 가이드 · 행동요령">
       <div className={styles.header}>
         <h2 className={styles.sectionTitle}>안전 가이드 · 행동요령</h2>
-        <p className={styles.hint}>왼쪽 목록을 누르면 오른쪽 내용이 바뀝니다.</p>
       </div>
 
       {renderBody()}

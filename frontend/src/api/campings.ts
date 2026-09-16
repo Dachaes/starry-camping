@@ -152,7 +152,6 @@ export type CampingDetail = {
   firstImageUrl: string | null;
   thumbnailUrl: string | null;
   mainImageUrl: string | null;
-  /** 추가 이미지. 이미지 동기화 미실행이라 현재 전부 빈 배열 */
   imageUrls: string[] | null;
 };
 
