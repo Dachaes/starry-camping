@@ -53,7 +53,13 @@ export function useSavedSetting<T>(
   return [value, save, error] as const;
 }
 
-export function LocationPicker({ onSelect }: { onSelect: (location: Location) => void }) {
+export function LocationPicker({
+  onSelect,
+  id,
+}: {
+  onSelect: (location: Location) => void;
+  id?: string;
+}) {
   const [input, setInput] = useState("");
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(0);
@@ -89,7 +95,7 @@ export function LocationPicker({ onSelect }: { onSelect: (location: Location) =>
     );
   }
   return (
-    <div className={styles.locationPicker}>
+    <div id={id} className={styles.locationPicker}>
       <button type="button" onClick={locate} disabled={locating}>
         {locating ? "위치 확인 중…" : "◎ 기기 위치 사용"}
       </button>

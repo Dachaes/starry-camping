@@ -16,7 +16,7 @@ import {
   validCoordinates,
   weatherIcon,
 } from "./star-index-api";
-import { AlertPreferences, LocationPicker, useSavedSetting } from "./StarIndexControls";
+import { LocationPicker, useSavedSetting } from "./StarIndexControls";
 import styles from "./StarIndexDashboard.module.scss";
 
 import type {
@@ -147,7 +147,7 @@ export default function StarIndexDashboard() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [region, setRegion] = useState("");
-  const [limit, setLimit] = useState(5);
+  const [rankingPage, setRankingPage] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [favorites, saveFavorites, storageError] = useSavedSetting(
     "star-index:favorites:v1",
@@ -157,6 +157,18 @@ export default function StarIndexDashboard() {
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
     return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocation({ name: "내 위치", lat: coords.latitude, lng: coords.longitude });
+      },
+      () => {
+        // Keep the default observation location when permission is denied or unavailable.
+      },
+      { maximumAge: 300000, timeout: 10000 },
+    );
   }, []);
   const index = useLocationQuery<StarIndex>("star-index", location);
   const current = useLocationQuery<CurrentWeather>("weather/current", location);
@@ -263,7 +275,6 @@ export default function StarIndexDashboard() {
     <div className={styles.page}>
       <div className={styles.container}>
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>TONIGHT, UNDER THE STARS</p>
           <h1>
             별 보기 지수 <span>✧</span>
           </h1>
@@ -280,13 +291,16 @@ export default function StarIndexDashboard() {
               <div className={styles.locationLine}>
                 <strong>선택 위치</strong>
                 <span>⌾ {location.name}</span>
-                <button
-                  aria-expanded={pickerOpen}
-                  aria-controls="location-picker"
-                  onClick={() => setPickerOpen(!pickerOpen)}
-                >
+                <span className={styles.locationAction}>
+                  <button
+                    aria-expanded={pickerOpen}
+                    aria-controls="location-picker"
+                    onClick={() => setPickerOpen(!pickerOpen)}
+                  >
                   위치 변경
-                </button>
+                  </button>
+                  {pickerOpen && <LocationPicker id="location-picker" onSelect={selectLocation} />}
+                </span>
               </div>
               <QueryStatus query={index} label="별 보기 지수" />
               <div className={styles.score}>
@@ -325,16 +339,6 @@ export default function StarIndexDashboard() {
             </details>
           </aside>
         </section>
-        {pickerOpen && (
-          <section id="location-picker" className={styles.panel} aria-label="위치 변경">
-            <div className={styles.sectionHeading}>
-              <h2>관측 위치 선택</h2>
-              <button onClick={() => setPickerOpen(false)}>닫기</button>
-            </div>
-            <LocationPicker onSelect={selectLocation} />
-          </section>
-        )}
-
         <section className={styles.section} aria-labelledby="metrics-title">
           <div className={styles.sectionHeading}>
             <h2 id="metrics-title">지수 구성 요소 상세</h2>
@@ -508,7 +512,7 @@ export default function StarIndexDashboard() {
                   value={region}
                   onChange={(e) => {
                     setRegion(e.target.value);
-                    setLimit(5);
+                    setRankingPage(0);
                   }}
                 >
                   <option value="">전국</option>
@@ -541,7 +545,7 @@ export default function StarIndexDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {filtered.slice(0, limit).map((site) => (
+                      {filtered.slice(rankingPage * 5, rankingPage * 5 + 5).map((site) => (
                         <tr key={site.campingId}>
                           <td>
                             <span className={site.rank <= 3 ? styles.medal : ""}>{site.rank}</span>
@@ -588,10 +592,24 @@ export default function StarIndexDashboard() {
                 {!filtered.length && (
                   <p className={styles.notice}>조건에 맞는 관측지가 없습니다.</p>
                 )}
-                {filtered.length > limit && (
-                  <button className={styles.fullButton} onClick={() => setLimit(limit + 5)}>
-                    더 많은 관측지 보기 ({limit}/{filtered.length}) ›
-                  </button>
+                {filtered.length > 5 && (
+                  <div className={styles.pagination}>
+                    <button
+                      disabled={rankingPage === 0}
+                      onClick={() => setRankingPage((page) => page - 1)}
+                    >
+                      이전
+                    </button>
+                    <span>
+                      {rankingPage + 1} / {Math.ceil(filtered.length / 5)}
+                    </span>
+                    <button
+                      disabled={(rankingPage + 1) * 5 >= filtered.length}
+                      onClick={() => setRankingPage((page) => page + 1)}
+                    >
+                      다음
+                    </button>
+                  </div>
                 )}
               </>
             )}
@@ -602,9 +620,7 @@ export default function StarIndexDashboard() {
             <ObservationMap sites={sites} location={location} onSelect={selectSite} />
           </section>
         </div>
-        <div className={styles.bottomGrid}>
-          <AlertPreferences />
-          <section className={styles.panel} aria-labelledby="comparison-title">
+        <section className={`${styles.panel} ${styles.comparisonPanel}`} aria-labelledby="comparison-title">
             <div className={styles.sectionHeading}>
               <h2 id="comparison-title">주요 관측지 별 보기 지수 비교</h2>
             </div>
@@ -643,8 +659,7 @@ export default function StarIndexDashboard() {
                 </article>
               ))}
             </div>
-          </section>
-        </div>
+        </section>
       </div>
     </div>
   );
