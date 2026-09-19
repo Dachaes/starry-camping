@@ -1,0 +1,65 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 18px;
+
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px;
+
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
+}
+
+.title {
+  margin: 0;
+  color: var(--sc-accent);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.description {
+  margin: 0;
+  color: var(--sc-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.tipList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.tipItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: rgb(244 247 255 / 78%);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.tipItem::before {
+  content: "·";
+  flex: 0 0 auto;
+  color: var(--sc-accent);
+  font-size: 22px;
+  line-height: 1;
+}

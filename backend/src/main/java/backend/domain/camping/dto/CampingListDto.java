@@ -33,7 +33,7 @@ public record CampingListDto(
     @Schema(description = "위도 (mapY). 지도 마커 표시에 사용", example = "37.7734")
     Double mapY,
 
-    @Schema(description = "야영장구분(업종). 쉼표로 여러 타입 가능. 일반야영장/자동차야영장/글램핑/카라반", example = "일반야영장,글램핑")
+    @Schema(description = "야영장 구분(업종). 쉼표로 여러 타입 가능. 일반야영장/자동차야영장/글램핑/카라반", example = "일반야영장,글램핑")
     String indutyList,
 
     @Schema(description = "입지구분. 산/숲/계곡/강/호수/해변/섬/도심", example = "계곡")

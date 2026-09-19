@@ -1,0 +1,90 @@
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  place-items: center;
+  color: var(--sc-text);
+  background: var(--sc-page-bg);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: var(--sc-page-top) var(--sc-page-x) 48px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pageName {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 6px;
+
+  width: min(100%, var(--sc-max-width));
+  margin-bottom: 48px;
+}
+
+.pageName p {
+  margin: 0;
+}
+
+.pageName p:first-child {
+  color: var(--sc-title);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.pageName p:last-child {
+  color: var(--sc-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.contents {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--sc-gap);
+
+  width: min(100%, var(--sc-max-width));
+}
+
+.sectionColumn {
+  flex: 3 0 0;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  gap: var(--sc-gap);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+.sectionRow {
+  width: 100%;
+  min-width: 0;
+  gap: var(--sc-gap);
+
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+.sectionRow:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  align-items: stretch;
+}
+
+@media (max-width: 820px) {
+  .page {
+    padding-inline: 16px;
+  }
+}

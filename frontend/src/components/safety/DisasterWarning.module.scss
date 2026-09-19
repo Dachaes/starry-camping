@@ -1,0 +1,182 @@
+.section {
+  flex: 1 0 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: var(--sc-gap-sm);
+  padding: 16px;
+
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--sc-title);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.hint {
+  color: rgba(213, 220, 237, 0.45);
+  font-size: 12px;
+}
+
+.message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 96px;
+  padding: 12px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 13px;
+  text-align: center;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  /* 심각도 색은 왼쪽 띠로만 드러냅니다. */
+  border-left: 3px solid var(--sc-line-strong);
+  border-radius: var(--sc-radius-card);
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.icon {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.category {
+  color: rgba(213, 220, 237, 0.5);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.title {
+  color: var(--sc-title);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  border-radius: 999px;
+}
+
+.summary {
+  color: rgba(213, 220, 237, 0.82);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+
+  color: rgba(213, 220, 237, 0.45);
+  font-size: 12px;
+}
+
+/* ── 심각도 4단계 ── */
+/* 왼쪽 띠와 배지에 함께 적용됩니다. */
+.info {
+  border-left-color: var(--sc-accent);
+
+  .badge {
+    color: #06142f;
+    background-color: var(--sc-accent);
+  }
+}
+
+.caution {
+  border-left-color: var(--sc-gold);
+
+  .badge {
+    color: #06142f;
+    background-color: var(--sc-gold);
+  }
+}
+
+.warning {
+  border-left-color: #ff9f43;
+
+  .badge {
+    color: #06142f;
+    background-color: #ff9f43;
+  }
+}
+
+.danger {
+  border-left-color: var(--sc-danger);
+  background-color: rgba(239, 68, 68, 0.08);
+
+  .badge {
+    color: #ffffff;
+    background-color: var(--sc-danger);
+  }
+}
+
+/* 이미 해제된 특보. 정보는 남기되 발효 중인 것과 확실히 구분합니다. */
+.cancelled {
+  border-left-color: var(--sc-line-strong);
+  opacity: 0.55;
+
+  .title {
+    text-decoration: line-through;
+    text-decoration-color: rgba(213, 220, 237, 0.4);
+  }
+
+  .badge {
+    color: rgba(213, 220, 237, 0.85);
+    background-color: var(--sc-surface-hover);
+  }
+}

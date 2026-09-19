@@ -29,7 +29,7 @@
 .inner {
   width: min(100%, 1280px);
   margin: 0 auto;
-  padding: 24px 72px 12px;
+  padding: 24px 0px 12px;
 }
 
 .top {
@@ -51,7 +51,7 @@
   p {
     color: rgba(213, 220, 237, 0.58);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 400;
     line-height: 1.55;
   }
 }
@@ -72,8 +72,8 @@
   h2 {
     margin-bottom: 9px;
     color: rgba(255, 255, 255, 0.88);
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 13px;
+    font-weight: 700;
   }
 }
 
@@ -86,7 +86,7 @@
     width: fit-content;
     color: rgba(213, 220, 237, 0.62);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     transition:
       color 160ms ease,
       text-shadow 160ms ease;
@@ -122,12 +122,17 @@
   color: rgba(255, 255, 255, 0.9);
   background: rgba(33, 47, 82, 0.7);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   transition:
     background-color 160ms ease,
     border-color 160ms ease,
     box-shadow 160ms ease;
+
+  &[aria-disabled="true"] {
+    opacity: 0.58;
+    cursor: default;
+  }
 
   svg {
     width: 18px;
@@ -161,7 +166,7 @@
   a {
     color: rgba(213, 220, 237, 0.54);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 400;
 
     &:not(:last-child)::after {
       content: "|";
@@ -177,10 +182,16 @@
   }
 }
 
+.policyNotice {
+  color: rgba(213, 220, 237, 0.54);
+  font-size: 11px;
+  font-weight: 400;
+}
+
 .copyright {
   color: rgba(213, 220, 237, 0.48);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
 }
 
@@ -200,7 +211,7 @@
     color: rgba(255, 255, 255, 0.82);
     background: rgba(255, 255, 255, 0.08);
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 700;
     transition:
       background-color 160ms ease,
       border-color 160ms ease,

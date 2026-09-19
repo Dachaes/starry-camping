@@ -1,0 +1,84 @@
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--sc-gap);
+  padding: var(--sc-page-top) var(--sc-page-x) 48px;
+
+  color: var(--sc-text);
+  background: var(--sc-page-bg);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 메인·안전 페이지와 같은 폭 */
+.contents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-gap);
+
+  width: min(100%, var(--sc-max-width));
+  margin: 0 auto;
+}
+
+/* 한 줄에 카드 두 개 */
+.sectionRow {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--sc-gap);
+
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .sectionRow {
+    flex-direction: column;
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  width: min(100%, var(--sc-max-width));
+  min-height: 320px;
+  padding: 24px;
+
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
+}
+
+.stateText {
+  color: var(--sc-muted-strong);
+  font-size: 14px;
+  text-align: center;
+}
+
+.stateLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+
+  background-color: var(--sc-accent-strong);
+  border-radius: var(--sc-radius-control);
+
+  &:hover {
+    background-color: var(--sc-accent);
+  }
+}

@@ -1,0 +1,152 @@
+.section {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  align-items: stretch;
+
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
+  padding: 16px;
+  gap: var(--sc-gap-sm);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--sc-accent);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.message {
+  margin: 0 0 20px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(260px * 2 / 3);
+  gap: 14px;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.card {
+  height: 160px;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
+}
+
+.thumbnail {
+  position: relative;
+  min-height: 0;
+  img {
+    object-fit: cover;
+  }
+}
+
+/* 관광 타입 배지. 사진 위에 얹어서 카드 높이는 그대로 둔다 */
+.badge {
+  --badge-color: #34d3af;
+
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  padding: 2px 7px;
+
+  color: var(--badge-color);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  background-color: rgb(6 20 47 / 82%);
+  border: 1px solid var(--badge-color);
+  border-radius: 999px;
+
+  /* 12 관광지는 기본색 */
+  &[data-type="14"] {
+    --badge-color: #a98bf5;
+  }
+
+  &[data-type="15"] {
+    --badge-color: #f2789f;
+  }
+
+  &[data-type="25"] {
+    --badge-color: #f5c451;
+  }
+
+  &[data-type="28"] {
+    --badge-color: #6fb1f5;
+  }
+
+  &[data-type="38"] {
+    --badge-color: #f29a53;
+  }
+}
+
+.info {
+  min-width: 0;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  h3,
+  p {
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  h3 {
+    color: var(--sc-title);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  p {
+    font-size: 12px;
+    color: var(--sc-muted);
+  }
+}
+
+.section button {
+  padding: 6px 12px;
+  color: var(--sc-title);
+  background: var(--sc-panel-flat);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
+  cursor: pointer;
+}

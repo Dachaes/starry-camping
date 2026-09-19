@@ -1,0 +1,244 @@
+.section {
+  flex: 1 0 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-gap-sm);
+  padding: 16px;
+
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--sc-title);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 160px;
+  padding: 12px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 캠핑 안전 가이드 · 안전 행동 요령을 한 줄에 반반 놓습니다. */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sc-gap-sm);
+}
+
+.group {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
+}
+
+.groupHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupTitle {
+  color: var(--sc-title);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.groupDescription {
+  color: rgba(213, 220, 237, 0.56);
+  font-size: 12px;
+}
+
+/* 왼쪽 목록 + 오른쪽 내용 */
+.groupBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+}
+
+.listItem {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+
+  background-color: var(--sc-panel-flat);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #ffffff;
+    background-color: rgba(121, 145, 207, 0.16);
+    outline: none;
+  }
+}
+
+.activeItem {
+  color: #ffffff;
+  background-color: var(--sc-surface-hover);
+  border-color: var(--sc-blue);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--sc-surface-hover);
+  }
+}
+
+.listIcon {
+  flex: none;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.listTitle {
+  min-width: 0;
+  line-height: 1.4;
+}
+
+/*
+ * 오른쪽 내용.
+ * 항목을 바꿀 때마다 박스 높이가 출렁이지 않도록 고정합니다.
+ * 360px는 내용이 가장 긴 "화재 예방 수칙"(1500px 화면 기준)에 맞춘 값입니다.
+ * 화면이 좁아지면 줄바꿈이 늘어 이 높이를 넘길 수 있어 스크롤을 열어 둡니다.
+ */
+.detail {
+  height: 360px;
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+
+  background-color: var(--sc-panel-flat);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
+}
+
+.detailHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.detailIcon {
+  flex: none;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.detailTitle {
+  color: var(--sc-title);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.detailSummary {
+  margin-top: 2px;
+  color: rgba(213, 220, 237, 0.56);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.intro {
+  color: rgba(213, 220, 237, 0.82);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 18px;
+
+  color: rgba(213, 220, 237, 0.82);
+  font-size: 13px;
+  line-height: 1.7;
+
+  li {
+    padding-left: 2px;
+    white-space: pre-line;
+
+    &::marker {
+      color: var(--sc-accent);
+      font-weight: 700;
+    }
+  }
+}
+
+.source {
+  margin-top: auto;
+  padding-top: 8px;
+
+  color: rgba(213, 220, 237, 0.4);
+  font-size: 11px;
+
+  border-top: 1px solid rgba(50, 69, 104, 0.6);
+}
+
+/* 화면이 좁아지면 두 묶음을 위아래로, 목록도 내용 위로 올립니다. */
+@media (max-width: 1100px) {
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .groupBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

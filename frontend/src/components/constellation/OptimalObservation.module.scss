@@ -1,0 +1,131 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 18px;
+
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px;
+
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
+}
+
+.title {
+  margin: 0;
+  color: var(--sc-accent);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.description {
+  margin: 0;
+  color: var(--sc-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.cardList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.timeCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 76px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
+}
+
+.cardIcon {
+  display: flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  color: var(--sc-accent-soft);
+  font-size: 18px;
+
+  background-color: rgb(62 231 169 / 10%);
+  border: 1px solid rgb(62 231 169 / 30%);
+  border-radius: var(--sc-radius-control);
+}
+
+.cardText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardLabel {
+  color: rgb(244 247 255 / 62%);
+  font-size: 12px;
+}
+
+.cardValue {
+  color: #f4f7ff;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cardDescription {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  color: rgb(244 247 255 / 68%);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tipList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin: 2px 0 0;
+  padding: 0;
+
+  color: rgb(244 247 255 / 78%);
+  font-size: 13px;
+  line-height: 1.45;
+
+  list-style: none;
+}
+
+.tipList li {
+  display: flex;
+  gap: 6px;
+}
+
+.tipList li::before {
+  content: "·";
+  flex: 0 0 auto;
+  color: var(--sc-accent);
+  font-size: 18px;
+  line-height: 1;
+}

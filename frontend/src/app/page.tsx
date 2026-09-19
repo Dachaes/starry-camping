@@ -3,12 +3,6 @@ import HeroSection from "@/components/home/HeroSection";
 import LightPollutionMap from "@/components/home/LightPollutionMap";
 import StarIndexCard from "@/components/home/StarIndexCard";
 import WeatherForecastCard from "@/components/home/WeatherForecastCard";
-import {
-  campsiteRecommendations,
-  mapMarkers,
-  starIndexMetrics,
-  weatherHours,
-} from "@/components/home/home-data";
 
 import styles from "./page.module.scss";
 
@@ -19,14 +13,14 @@ export default function Home() {
 
       <section className={styles.dashboard} aria-label="별 보기 대시보드">
         <div className={styles.leftStack}>
-          <StarIndexCard metrics={starIndexMetrics} />
-          <WeatherForecastCard hours={weatherHours} />
+          <StarIndexCard />
+          <WeatherForecastCard />
         </div>
 
-        <LightPollutionMap markers={mapMarkers} />
+        <LightPollutionMap />
       </section>
 
-      <CampsiteRecommendations campsites={campsiteRecommendations} />
+      <CampsiteRecommendations />
     </main>
   );
 }

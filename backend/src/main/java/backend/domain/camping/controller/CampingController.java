@@ -88,10 +88,10 @@ public class CampingController {
     @Operation(
         summary = "캠핑장 조건 검색 (지도 화면)",
         description = """
-            지역·거리·야영장구분·부대시설·별보기 지수를 함께 거는 검색입니다.
+            지역·거리·야영장 구분·부대시설·별보기 지수를 함께 거는 검색입니다.
             기존 목록/검색/주변 API는 그대로 두고 별도로 제공합니다.
 
-            야영장구분은 선택한 것 중 하나라도 맞으면(OR), 부대시설은 선택한 것을 모두 갖춰야(AND) 통과합니다.
+            야영장 구분은 선택한 것 중 하나라도 맞으면(OR), 부대시설은 선택한 것을 모두 갖춰야(AND) 통과합니다.
             서로 다른 조건끼리는 AND입니다.
 
             지도 마커와 결과 카드가 같은 목록을 쓰기 때문에 페이지로 나누지 않고 한 번에 반환합니다. (최대 200건)
@@ -122,7 +122,7 @@ public class CampingController {
         @RequestParam(required = false) Double radiusKm,
 
         @Parameter(
-            description = "야영장구분 (OR). 일반야영장, 자동차야영장, 글램핑, 카라반, 캠프닉. "
+            description = "야영장 구분 (OR). 일반야영장, 자동차야영장, 글램핑, 카라반, 캠프닉. "
                 + "차박은 고캠핑 데이터에 없어 지원하지 않습니다.",
             example = "일반야영장")
         @RequestParam(required = false) List<String> induty,

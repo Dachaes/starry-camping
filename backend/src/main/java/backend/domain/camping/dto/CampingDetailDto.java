@@ -58,7 +58,7 @@ public record CampingDetailDto(
     @Schema(description = "예약URL")
     String resveUrl,
 
-    @Schema(description = "야영장구분(업종). 쉼표 구분", example = "일반야영장,글램핑")
+    @Schema(description = "야영장 구분(업종). 쉼표 구분", example = "일반야영장,글램핑")
     String indutyList,
 
     @Schema(description = "입지구분. 산/숲/계곡/강/호수/해변/섬/도심", example = "계곡")
