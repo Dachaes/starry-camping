@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:16
+    image: postgres:17
     # 외부 노출 금지. 툴로 붙어야 하면 SSH 터널을 쓴다.
     ports:
       - "127.0.0.1:5432:5432"
