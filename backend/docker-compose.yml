@@ -1,8 +1,9 @@
 services:
   app:
     build: .
+    # 호스트의 nginx가 127.0.0.1:8080으로 프록시한다. 외부에는 80/443만 노출한다.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     env_file:
       - .env
     depends_on:
@@ -12,8 +13,9 @@ services:
 
   postgres:
     image: postgres:16
+    # 외부 노출 금지. 툴로 붙어야 하면 SSH 터널을 쓴다.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_DB: starry_camping
       POSTGRES_USER: ${DB_USER}
@@ -25,7 +27,7 @@ services:
   redis_1:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
     volumes:
       - redis_data:/data

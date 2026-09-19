@@ -3,3 +3,9 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
+
+server:
+  # nginx가 TLS를 종료하고 평문으로 넘기므로, 원래 요청이 HTTPS였다는 사실을
+  # X-Forwarded-* 헤더로만 알 수 있다. 이 설정이 없으면 리다이렉트나 Swagger
+  # 서버 URL이 http://로 생성돼 브라우저가 mixed content로 차단한다.
+  forward-headers-strategy: framework
