@@ -55,7 +55,7 @@ public interface CampingRepository extends JpaRepository<Camping, Long> {
     /**
      * 필터 검색 1차 조회. DB에서 값싸게 거를 수 있는 조건만 겁니다.
      *
-     * 야영장구분(OR)·부대시설(AND)은 쉼표 문자열이라 개수가 가변이고,
+     * 야영장 구분(OR)·부대시설(AND)은 쉼표 문자열이라 개수가 가변이고,
      * 정확한 거리는 Haversine이 필요해서 서비스에서 걸러냅니다.
      * 좌표 조건은 바운딩박스라 1차 필터일 뿐이며, 반경 밖도 일부 들어옵니다.
      */

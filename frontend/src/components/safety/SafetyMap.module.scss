@@ -1,0 +1,224 @@
+.section {
+  flex: 1 0 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: var(--sc-gap-sm);
+  padding: 16px;
+
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  color: var(--sc-title);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+
+  color: rgba(213, 220, 237, 0.82);
+  font-size: 12px;
+  font-weight: 600;
+
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: 999px;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.mapWrap {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 360px;
+
+  overflow: hidden;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  background-color: var(--sc-panel-flat);
+}
+
+.mapFallback {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+
+  color: rgba(213, 220, 237, 0.6);
+  font-size: 13px;
+  text-align: center;
+  background-color: var(--sc-panel-flat);
+}
+
+.hint {
+  color: rgba(213, 220, 237, 0.45);
+  font-size: 12px;
+}
+
+/* OSM 타일은 밝은 지도라, 타일 레이어에만 필터를 걸어 밤하늘 톤에 맞춥니다.
+   invert 후 hue-rotate로 숲·물의 색을 청록 계열로 돌려 팔레트와 맞췄습니다.
+   마커·팝업은 다른 pane에 있어 색이 그대로 유지됩니다. */
+.map :global(.leaflet-tile-pane) {
+  filter: invert(1) hue-rotate(250deg) brightness(0.78) contrast(1.14) saturate(0.5);
+}
+
+/* ── 지도 위 컨트롤 ── */
+.controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 500;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  button {
+    width: 30px;
+    height: 30px;
+
+    color: var(--sc-title);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+
+    background-color: var(--sc-surface);
+    border: 1px solid var(--sc-line);
+    border-radius: var(--sc-radius-control);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--sc-surface-hover);
+      border-color: rgba(152, 184, 255, 0.6);
+      outline: none;
+    }
+  }
+}
+
+/* ── 마커 ── */
+/* divIcon의 html에서 이 클래스 이름을 그대로 사용합니다. */
+.pin {
+  display: block;
+  width: 22px;
+  height: 22px;
+
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.me {
+  display: block;
+  width: 16px;
+  height: 16px;
+
+  background-color: var(--sc-blue);
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+}
+
+/* ── 팝업 ── */
+/* leaflet 기본 팝업이 밝은 색이라 어두운 테마에 맞춰 덮어씁니다. */
+.map :global(.leaflet-popup-content-wrapper),
+.map :global(.leaflet-popup-tip) {
+  color: #f4f7ff;
+  background-color: var(--sc-panel-flat);
+  border: 1px solid var(--sc-line);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.map :global(.leaflet-popup-content) {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 10px 14px;
+}
+
+.map :global(.leaflet-popup-close-button) {
+  color: rgba(213, 220, 237, 0.6);
+}
+
+.map :global(.leaflet-container a.leaflet-popup-close-button:hover) {
+  color: #ffffff;
+}
+
+.map :global(.leaflet-control-attribution) {
+  color: rgba(213, 220, 237, 0.6);
+  background-color: rgba(6, 20, 47, 0.8);
+
+  a {
+    color: rgba(152, 184, 255, 0.9);
+  }
+}
+
+.popupType {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.popupName {
+  color: var(--sc-title);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.popupLine {
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 12px;
+}
+
+.popupLink {
+  margin-top: 5px;
+  padding: 5px 0;
+
+  color: var(--sc-blue-soft);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}

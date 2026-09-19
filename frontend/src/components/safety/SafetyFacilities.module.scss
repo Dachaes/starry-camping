@@ -1,0 +1,260 @@
+.section {
+  flex: 1 0 0;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: var(--sc-gap-sm);
+  padding: 16px;
+
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-panel);
+}
+
+.title {
+  margin: 0;
+  color: var(--sc-title);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-control);
+}
+
+.tab {
+  flex: 1 0 0;
+  min-height: 30px;
+  padding: 0 10px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #ffffff;
+    background-color: rgba(121, 145, 207, 0.14);
+    outline: none;
+  }
+}
+
+.activeTab {
+  color: #ffffff;
+  background-color: var(--sc-surface-hover);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--sc-surface-hover);
+  }
+}
+
+.message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 120px;
+  padding: 12px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 목록을 펼쳐도 카드가 길어지지 않도록, 여기서만 스크롤합니다.
+   400px는 접었을 때 보이는 5개 높이(항목 73px + 간격 8px)에 맞춘 값입니다.
+   지도에는 펼침 여부와 관계없이 항상 전체 시설이 표시됩니다. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 400px;
+  padding-right: 4px;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sc-line-strong) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--sc-line-strong);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(152, 184, 255, 0.6);
+    background-clip: content-box;
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-card);
+  transition: border-color 160ms ease;
+
+  &:hover {
+    border-color: var(--sc-line-strong);
+  }
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+
+  color: #ffffff;
+  border-radius: 999px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--sc-title);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  color: rgba(213, 220, 237, 0.72);
+  font-size: 12px;
+}
+
+.addr {
+  color: rgba(213, 220, 237, 0.5);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directions {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+
+  color: var(--sc-title);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  background-color: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: 20px;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--sc-surface-hover);
+    border-color: rgba(152, 184, 255, 0.6);
+    outline: none;
+  }
+}
+
+.moreButton {
+  min-height: 34px;
+
+  color: rgba(213, 220, 237, 0.82);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  background: transparent;
+  border: 1px dashed rgba(50, 69, 104, 0.9);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #ffffff;
+    border-color: var(--sc-line-strong);
+    outline: none;
+  }
+}
+
+/* 시설 종류별 색상 — 아이콘 원과 배지에 함께 적용됩니다. */
+.emergency {
+  background-color: var(--sc-danger);
+}
+
+.hospital {
+  background-color: var(--sc-gold);
+  color: #06142f;
+}
+
+.pharmacy {
+  background-color: var(--sc-accent);
+  color: #06142f;
+}

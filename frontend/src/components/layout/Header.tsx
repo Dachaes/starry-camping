@@ -2,46 +2,59 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 
 import styles from "./Header.module.scss";
 
+import type { FormEvent } from "react";
+
 const navigationItems = [
-  { href: "/campgrounds", label: "\uCEA0\uD551\uC7A5" },
-  { href: "/star-index", label: "\uBCC4 \uBCF4\uAE30 \uC9C0\uC218" },
-  { href: "/constellations", label: "\uBCC4\uC790\uB9AC" },
-  { href: "/map", label: "\uC9C0\uB3C4" },
-  { href: "/safety", label: "\uC548\uC804" },
+  { href: "/map", label: "캠핑장" },
+  { href: "/star-index", label: "별 보기 지수" },
+  { href: "/constellations", label: "별자리" },
+  { href: "/safety", label: "안전" },
 ];
 
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [keyword, setKeyword] = useState("");
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const trimmedKeyword = keyword.trim();
+    if (!trimmedKeyword) return;
+
+    const params = new URLSearchParams({ keyword: trimmedKeyword });
+    router.push(`/map?${params.toString()}`);
+  };
 
   return (
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="main navigation">
         <Link href="/" className={styles.logoLink} aria-label="home">
           <Image
-            src="/starry-camping-logo.svg"
+            src="/logo.png"
             alt=""
-            width={136}
+            width={36}
             height={36}
+            className={styles.logoImage}
             priority
           />
+          <span className={styles.logoText}>별 헤는 캠핑</span>
         </Link>
 
         <div className={styles.menu}>
           {navigationItems.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`${styles.menuLink} ${
-                  isActive ? styles.activeMenuLink : ""
-                }`}
+                className={`${styles.menuLink} ${isActive ? styles.activeMenuLink : ""}`}
                 aria-current={isActive ? "page" : undefined}
               >
                 {item.label}
@@ -50,52 +63,22 @@ export default function Header() {
           })}
         </div>
 
-        <form className={styles.searchForm} action="/search" role="search">
-          <label className={styles.searchLabel} htmlFor="header-search">
-            {"\uAC80\uC0C9"}
+        <form className={styles.searchForm} onSubmit={handleSearch}>
+          <label className={styles.searchLabel} htmlFor="header-camping-search">
+            캠핑장 키워드 검색
           </label>
           <input
-            id="header-search"
-            className={styles.searchInput}
-            name="q"
+            id="header-camping-search"
             type="search"
-            placeholder={"\uCEA0\uD551\uC7A5, \uC9C0\uC5ED \uAC80\uC0C9"}
-            autoComplete="off"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder="캠핑장 검색"
+            className={styles.searchInput}
           />
-          <button
-            className={styles.searchButton}
-            type="submit"
-            aria-label="search"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
+          <button className={styles.searchButton} type="submit">
+            검색
           </button>
         </form>
-
-        <button className={styles.iconButton} type="button" aria-label="alerts">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M10.3 21a2 2 0 0 0 3.4 0" />
-            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-          </svg>
-        </button>
       </nav>
     </header>
   );

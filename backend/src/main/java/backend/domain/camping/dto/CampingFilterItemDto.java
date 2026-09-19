@@ -37,7 +37,7 @@ public record CampingFilterItemDto(
     Double mapY,
 
     @Schema(
-        description = "야영장구분. 표준 업종만 남겨 내려줍니다. "
+        description = "야영장 구분. 표준 업종만 남겨 내려줍니다. "
             + "원본에는 운영자가 잘못 입력한 내부시설 값(침대·에어컨 등)이 섞여 있어 걸러냅니다.",
         example = "일반야영장,글램핑"
     )

@@ -1,7 +1,9 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, type PropsWithChildren } from "react";
+import { useEffect, useState, type PropsWithChildren } from "react";
+
+import { useLocationStore } from "@/stores/use-location-store";
 
 export function Providers({ children }: PropsWithChildren) {
   const [queryClient] = useState(
@@ -15,6 +17,12 @@ export function Providers({ children }: PropsWithChildren) {
         },
       }),
   );
+
+  const requestLocation = useLocationStore((state) => state.requestLocation);
+
+  useEffect(() => {
+    requestLocation();
+  }, [requestLocation]);
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }
