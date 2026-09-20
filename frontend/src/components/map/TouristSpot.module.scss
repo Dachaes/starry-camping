@@ -74,14 +74,23 @@
   }
 }
 
-/* 관광 타입 배지. 사진 위에 얹어서 카드 높이는 그대로 둔다 */
-.badge {
-  --badge-color: #34d3af;
-
+/* 배지 줄. 사진 위에 얹어서 카드 높이는 그대로 둔다 */
+.badges {
   position: absolute;
   top: 6px;
   left: 6px;
+  right: 6px;
   z-index: 1;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* 관광 타입 배지 */
+.badge {
+  --badge-color: #34d3af;
+
   padding: 2px 7px;
 
   color: var(--badge-color);
@@ -113,6 +122,11 @@
 
   &[data-type="38"] {
     --badge-color: #f29a53;
+  }
+
+  /* 웰니스관광정보 API에서 온 항목 */
+  &[data-type="wellness"] {
+    --badge-color: #8ce05f;
   }
 }
 
