@@ -11,6 +11,9 @@
 <meta property="og:description" content="오늘 밤, 별이 가장 잘 보이는 캠핑장" />
 <meta property="og:image" content="/images/intro/og.png" />
 <meta property="og:locale" content="ko_KR" />
+<meta property="og:url" content="https://starry-camping-six.vercel.app/intro.html" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#030b1c" />
 <script>
   /* 첫 페인트 전에 플래그. 모션 끈 사용자는 아예 최종 상태로 그림 */
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -86,8 +89,28 @@ body {
   background: var(--sc-page-bg) #030b1c fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* 한국어는 기본값이면 어절 중간에서도 끊긴다. keep-all로 어절 단위 유지,
+     대신 한 어절이 줄보다 길면 그때만 끊기도록 anywhere를 안전장치로 둔다 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 a { color: inherit; text-decoration: none; }
+
+/* 키보드 포커스. 다크 배경이라 기본 외곽선은 거의 안 보인다 */
+:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* 키보드로 들어온 사람이 내비를 건너뛰는 링크. 포커스 전에는 화면 밖 */
+.skip {
+  position: absolute; left: 12px; top: -60px; z-index: 60;
+  padding: 10px 16px; border-radius: var(--sc-radius-control);
+  background: var(--sc-accent); color: #04221a; font-weight: 600;
+  transition: top 160ms;
+}
+.skip:focus { top: 12px; }
 
 /* 상단 내비: 서비스 Header 대신 랜딩 자체 내비 */
 .nav {
@@ -100,7 +123,7 @@ a { color: inherit; text-decoration: none; }
   border-bottom: 1px solid var(--sc-line);
 }
 .nav__logo { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -0.01em; color: var(--sc-title); }
-.nav__logo img { width: 24px; height: 24px; }
+.nav__logo img { width: 36px; height: 36px; border-radius: var(--sc-radius-control); }
 .nav__menu { display: flex; align-items: center; gap: 28px; }
 .nav__menu a { font-size: 14px; color: var(--sc-muted-strong); transition: color 160ms; }
 .nav__menu a:hover { color: var(--sc-title); }
@@ -249,7 +272,12 @@ html.js-reveal [data-reveal] { opacity: 0; will-change: transform, opacity; }
   .split__text { flex: none; width: 100%; }
   .split__sticky { position: static; }
   .section--tall { padding: 110px var(--page-x); }
-  .trio { grid-template-columns: 1fr; }
+}
+
+/* 흐름도: 768 미만에서는 SVG 글자가 11px 아래로 떨어져서 세로 단계 목록으로 교체 */
+@media (max-width: 768px) {
+  .flow__svg { display: none; }
+  .flow__steps { display: flex; flex-direction: column; gap: 10px; }
 }
 
 @media (max-width: 640px) {
@@ -258,20 +286,20 @@ html.js-reveal [data-reveal] { opacity: 0; will-change: transform, opacity; }
   .section, .section--tall { padding: 80px var(--page-x); }
   .band { padding: 56px var(--page-x); }
   .card { padding: 20px; }
-  .stats { grid-template-columns: 1fr; }
+  .stats, .trio { grid-template-columns: 1fr; }
   .factor { grid-template-columns: 92px 1fr 48px; column-gap: 12px; }
   .factor__name { font-size: 14px; }
   .factor__from { font-size: 12px; }
-  .flow__svg { display: none; }
-  .flow__steps { display: flex; flex-direction: column; gap: 10px; }
 }
 </style>
 </head>
 <body>
 
+<a class="skip" href="#top">본문으로 건너뛰기</a>
+
 <header class="nav">
   <a class="nav__logo" href="#top">
-    <img src="/starry-camping-logo.svg" alt="" />
+    <img src="/logo.png" width="36" height="36" alt="" />
     별 헤는 캠핑
   </a>
   <nav class="nav__menu">
@@ -282,7 +310,7 @@ html.js-reveal [data-reveal] { opacity: 0; will-change: transform, opacity; }
   <a class="btn" href="https://starry-camping-six.vercel.app/" target="_blank" rel="noopener">서비스 열기</a>
 </header>
 
-<main id="top">
+<main id="top" tabindex="-1">
 
   <section class="hero">
     <div class="hero__stars" aria-hidden="true"></div>
