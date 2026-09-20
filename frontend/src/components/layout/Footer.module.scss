@@ -34,10 +34,7 @@
 
 .top {
   display: grid;
-  grid-template-columns: minmax(230px, 1.35fr) minmax(420px, 2fr) minmax(
-      230px,
-      0.95fr
-    );
+  grid-template-columns: minmax(230px, 1fr) minmax(420px, 1fr);
   gap: 48px;
   align-items: start;
   padding-bottom: 18px;

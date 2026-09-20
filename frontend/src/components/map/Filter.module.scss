@@ -187,8 +187,8 @@
 }
 
 .sbrsGroup {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto repeat(4, minmax(34px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto;
 }
 
 .checkGroup legend {

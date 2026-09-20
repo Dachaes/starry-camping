@@ -22,6 +22,15 @@
   gap: 6px;
 }
 
+.searchForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
 .title {
   margin: 0;
   color: var(--sc-accent);
