@@ -16,7 +16,7 @@ type CampgroundGalleryProps = {
 };
 
 export default function CampgroundGallery({ images, name }: CampgroundGalleryProps) {
-  const photos = (images ?? []).filter((url) => /^https?:\/\//.test(url));
+  const photos = [...new Set((images ?? []).filter((url) => /^https?:\/\//.test(url)))];
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
 

@@ -16,10 +16,14 @@ import TouristSpot from "./TouristSpot";
 export default function CampingResults({
   region,
   initialKeyword = "",
+  initialType,
+  initialRadius,
   nearby = false,
 }: {
   region?: string;
   initialKeyword?: string;
+  initialType?: string;
+  initialRadius?: number;
   nearby?: boolean;
 }) {
   const [page, setPage] = useState(0);
@@ -111,6 +115,9 @@ export default function CampingResults({
       <div className={styles.sectionRow}>
         <Filter
           keyword={keyword}
+          initialRegion={region}
+          initialType={initialType}
+          initialRadius={initialRadius}
           onKeywordSearch={handleKeywordSearch}
           onConditionSearch={handleConditionSearch}
         />

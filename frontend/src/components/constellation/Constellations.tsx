@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import Spinner from "@/components/common/Spinner";
+import searchStyles from "@/components/layout/Header.module.scss";
 import { useConstellations } from "@/hooks/use-constellations";
 
 import styles from "./Constellations.module.scss";
@@ -10,8 +11,7 @@ import styles from "./Constellations.module.scss";
 import type { ConstellationItem } from "@/api/constellations";
 
 const TITLE = "별자리 도감";
-const DESCRIPTION =
-  "계절별로 관측하기 좋은 별자리를 한눈에 살펴보세요.";
+const DESCRIPTION = "계절별로 관측하기 좋은 별자리를 한눈에 살펴보세요.";
 const LOAD_ERROR = "별자리 도감을 불러오지 못했습니다.";
 const EMPTY_MESSAGE = "표시할 별자리가 없습니다.";
 const DEFAULT_CONSTELLATION_CODE = "AND";
@@ -45,11 +45,16 @@ type ConstellationsProps = {
   onSelect?: (constellation: ConstellationItem) => void;
 };
 
-export default function Constellations({
-  selectedCode = null,
-  onSelect,
-}: ConstellationsProps) {
+export default function Constellations({ selectedCode = null, onSelect }: ConstellationsProps) {
   const { data = [], isLoading, isError, error } = useConstellations();
+  const [searchInput, setSearchInput] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const normalizedKeyword = keyword.replace(/\s+/g, "").toLowerCase();
+  const filteredConstellations = data.filter((constellation) =>
+    [constellation.koreanName, constellation.englishName, constellation.code].some((value) =>
+      value.replace(/\s+/g, "").toLowerCase().includes(normalizedKeyword),
+    ),
+  );
 
   useEffect(() => {
     if (selectedCode || data.length === 0) {
@@ -75,6 +80,34 @@ export default function Constellations({
         <p className={styles.description}>{DESCRIPTION}</p>
       </div>
 
+      <form
+        className={styles.searchForm}
+        role="search"
+        aria-label="별자리 도감 검색"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setKeyword(searchInput.trim());
+        }}
+      >
+        <label className={searchStyles.searchLabel} htmlFor="constellation-search">
+          별자리 이름 또는 약어 검색
+        </label>
+        <input
+          id="constellation-search"
+          type="search"
+          className={searchStyles.searchInput}
+          placeholder="별자리 검색"
+          value={searchInput}
+          onChange={(event) => {
+            setSearchInput(event.target.value);
+            if (!event.target.value.trim()) setKeyword("");
+          }}
+        />
+        <button className={searchStyles.searchButton} type="submit">
+          검색
+        </button>
+      </form>
+
       {isLoading && <Spinner label="" />}
       {isError && (
         <p className={styles.error}>
@@ -82,13 +115,15 @@ export default function Constellations({
         </p>
       )}
 
-      {!isLoading && !isError && data.length === 0 && (
-        <p className={styles.empty}>{EMPTY_MESSAGE}</p>
+      {!isLoading && !isError && filteredConstellations.length === 0 && (
+        <p className={styles.empty} role="status">
+          {data.length === 0 ? EMPTY_MESSAGE : "검색 결과가 없습니다. 다른 이름으로 검색해 주세요."}
+        </p>
       )}
 
-      {!isLoading && !isError && data.length > 0 && (
+      {!isLoading && !isError && filteredConstellations.length > 0 && (
         <div className={styles.cardList} aria-label={TITLE}>
-          {data.map((constellation) => (
+          {filteredConstellations.map((constellation) => (
             <button
               className={`${styles.card} ${
                 selectedCode === constellation.code ? styles.selectedCard : ""
@@ -100,18 +135,12 @@ export default function Constellations({
             >
               <div className={styles.cardTop}>
                 <span className={styles.code}>{constellation.code}</span>
-                {constellation.featured && (
-                  <span className={styles.badge}>추천</span>
-                )}
+                {constellation.featured && <span className={styles.badge}>추천</span>}
               </div>
 
               <div className={styles.nameGroup}>
-                <h4 className={styles.koreanName}>
-                  {constellation.koreanName}
-                </h4>
-                <p className={styles.englishName}>
-                  {constellation.englishName}
-                </p>
+                <h4 className={styles.koreanName}>{constellation.koreanName}</h4>
+                <p className={styles.englishName}>{constellation.englishName}</p>
               </div>
 
               <p className={styles.season}>

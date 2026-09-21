@@ -7,20 +7,7 @@ import styles from "./Filter.module.scss";
 import type { CampingFilterSort } from "@/api/campings";
 
 const INDUTY_OPTIONS = ["일반야영장", "자동차야영장", "글램핑", "카라반", "캠프닉"];
-const SBRS_OPTIONS = [
-  "전기",
-  "온수",
-  "무선인터넷",
-  "장작판매",
-  "물놀이장",
-  "운동시설",
-  "놀이터",
-  "마트.편의점",
-  "산책로",
-  "트렘폴린",
-  "운동장",
-  "덤프스테이션",
-];
+const SBRS_OPTIONS = ["전기", "온수", "무선인터넷", "장작판매"];
 
 export type CampingConditionValues = {
   doNm?: string;
@@ -37,6 +24,9 @@ export type CampingConditionValues = {
 
 type FilterProps = {
   keyword: string;
+  initialRegion?: string;
+  initialType?: string;
+  initialRadius?: number;
   onKeywordSearch: (keyword: string) => void;
   onConditionSearch: (values: CampingConditionValues) => void;
 };
@@ -48,10 +38,39 @@ function numberOrUndefined(value: FormDataEntryValue | null) {
   return Number.isFinite(numberValue) ? numberValue : undefined;
 }
 
-export default function Filter({ keyword, onKeywordSearch, onConditionSearch }: FilterProps) {
+export default function Filter({
+  keyword,
+  initialRegion,
+  initialType,
+  initialRadius,
+  onKeywordSearch,
+  onConditionSearch,
+}: FilterProps) {
+  const [regionProvince, ...regionDistrict] = initialRegion?.trim().split(/\s+/) ?? [];
+  const validProvince = Object.hasOwn(regions, regionProvince ?? "") ? regionProvince : "";
+  const district = regionDistrict.join(" ");
+  const validCity =
+    validProvince &&
+    (regions[validProvince as keyof typeof regions] as readonly string[]).includes(district)
+      ? district
+      : "";
+  const mappedType = initialType === "오토캠핑" ? "자동차야영장" : initialType;
   const [keywordInput, setKeywordInput] = useState(keyword);
-  const [province, setProvince] = useState("");
-  const [city, setCity] = useState("");
+  const [province, setProvince] = useState(validProvince);
+  const [city, setCity] = useState(validCity);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>(
+    mappedType && INDUTY_OPTIONS.includes(mappedType) ? [mappedType] : [],
+  );
+  const [radiusInput, setRadiusInput] = useState(
+    String(
+      initialRadius !== undefined &&
+        Number.isInteger(initialRadius) &&
+        initialRadius >= 1 &&
+        initialRadius <= 300
+        ? initialRadius
+        : 100,
+    ),
+  );
   const [latInput, setLatInput] = useState("");
   const [lngInput, setLngInput] = useState("");
 
@@ -118,6 +137,8 @@ export default function Filter({ keyword, onKeywordSearch, onConditionSearch }: 
               setCity("");
               setLatInput("");
               setLngInput("");
+              setSelectedTypes([]);
+              setRadiusInput("100");
             }}
           >
             초기화
@@ -213,7 +234,8 @@ export default function Filter({ keyword, onKeywordSearch, onConditionSearch }: 
               type="number"
               min="1"
               max="300"
-              defaultValue="100"
+              value={radiusInput}
+              onChange={(event) => setRadiusInput(event.target.value)}
               disabled={hasRegion}
               className={styles.input}
             />
@@ -238,7 +260,19 @@ export default function Filter({ keyword, onKeywordSearch, onConditionSearch }: 
           <legend>야영장 구분</legend>
           {INDUTY_OPTIONS.map((item) => (
             <label key={item} className={styles.checkItem}>
-              <input type="checkbox" name="induty" value={item} />
+              <input
+                type="checkbox"
+                name="induty"
+                value={item}
+                checked={selectedTypes.includes(item)}
+                onChange={(event) => {
+                  setSelectedTypes((current) =>
+                    event.target.checked
+                      ? [...current, item]
+                      : current.filter((value) => value !== item),
+                  );
+                }}
+              />
               <span>{item}</span>
             </label>
           ))}

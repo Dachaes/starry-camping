@@ -34,8 +34,10 @@ function MapContent() {
       </div>
       <div className={styles.contents}>
         <CampingResults
-          key={`${region ?? "all"}-${keyword ?? "none"}-${searchParams.size === 0}`}
+          key={JSON.stringify([region, keyword, type, radius, searchParams.size === 0])}
           region={region}
+          initialType={type}
+          initialRadius={radius}
           initialKeyword={keyword}
           nearby={searchParams.size === 0}
         />

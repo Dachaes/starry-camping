@@ -1,5 +1,5 @@
 const DEFAULT_API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://100.48.83.102:8080";
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.starry-camping.com/";
 
 type ApiParamValue =
   string | number | boolean | readonly (string | number | boolean)[] | undefined | null;
