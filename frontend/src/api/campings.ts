@@ -15,7 +15,10 @@ export type CampingItem = {
   sbrsCl: string | null;
   animalCmgCl: string | null;
   resveCl: string | null;
+  /** 고캠핑이 주지 않는 필드라 항상 비어 있다. 사진은 mainImageUrl 을 쓸 것 */
   thumbnailUrl: string | null;
+  /** 백엔드가 고른 대표 사진. 사진이 없는 캠핑장이면 null */
+  mainImageUrl?: string | null;
 };
 
 export type CampingPage = {
@@ -235,6 +238,7 @@ export async function filterCampings(params: CampingFilterParams, signal?: Abort
     animalCmgCl: null,
     resveCl: null,
     thumbnailUrl: item.mainImageUrl,
+    mainImageUrl: item.mainImageUrl,
   }));
 }
 
