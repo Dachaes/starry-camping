@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 
 import { getNearbyCampings } from "@/api/campings";
-import styles from "@/app/page.module.scss";
+import styles from "@/app/home/page.module.scss";
 import campsiteStyles from "@/components/map/Campsite.module.scss";
 import { useLocation } from "@/hooks/use-location";
 

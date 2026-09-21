@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import styles from "@/app/page.module.scss";
+import styles from "@/app/home/page.module.scss";
 import { regions } from "@/data/regionCoordinates";
 
 import type { Province } from "@/data/regionCoordinates";

@@ -4,7 +4,7 @@ import L from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet";
 
-import styles from "@/app/page.module.scss";
+import styles from "@/app/home/page.module.scss";
 import { useLocation } from "@/hooks/use-location";
 
 import "leaflet/dist/leaflet.css";

@@ -30,7 +30,7 @@ export default function Footer() {
       <div className={styles.inner}>
         <div className={styles.top}>
           <section className={styles.brand} aria-label="Starry Camping">
-            <Link href="/" className={styles.logoLink} aria-label="home">
+            <Link href="/home" className={styles.logoLink} aria-label="home">
               <Image src="/starry-camping-logo.svg" alt="" width={136} height={36} />
             </Link>
             <p>
