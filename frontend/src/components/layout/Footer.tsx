@@ -5,9 +5,13 @@ import styles from "./Footer.module.scss";
 
 const footerGroups = [
   {
+    title: "소개",
+    links: [{ href: "/", label: "서비스 소개" }],
+  },
+  {
     title: "서비스",
     links: [
-      { href: "/", label: "홈" },
+      { href: "/home", label: "홈" },
       { href: "/map", label: "캠핑장 지도" },
     ],
   },
