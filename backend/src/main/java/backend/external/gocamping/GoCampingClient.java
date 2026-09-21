@@ -13,6 +13,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Slf4j
 @Component
@@ -77,7 +80,49 @@ public class GoCampingClient {
                 "고캠핑 imageList 응답 오류 [contentId=%s, resultCode=%s]".formatted(contentId, resultCode));
         }
 
-        return parseItems(body, CampingImageItem.class);
+        return removeMissing(contentId, parseItems(body, CampingImageItem.class));
+    }
+
+    /**
+     * 고캠핑 목록에는 이미 지워진 사진 주소가 섞여 올 때가 있음 (실측: 한 캠핑장 24장 중 18장이 404).
+     * 저장하기 전에 실제로 열리는지 확인해서 없는 사진만 뺌.
+     * 404·410만 확실히 없는 것으로 보고, 연결 실패·시간 초과는 판단을 미루고 남겨 둠.
+     * 네트워크 문제로 전부 빠지면 "사진 0장" 마커가 잘못 남기 때문.
+     */
+    private List<CampingImageItem> removeMissing(String contentId, List<CampingImageItem> items) {
+        if (items.isEmpty()) return items;
+
+        List<CampingImageItem> alive = new ArrayList<>();
+        // 사진이 수십 장이라 한 장씩 확인하면 느려서 동시에 확인
+        try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<CompletableFuture<Boolean>> checks = items.stream()
+                .map(item -> CompletableFuture.supplyAsync(() -> isMissing(item.getImageUrl()), pool))
+                .toList();
+
+            for (int i = 0; i < items.size(); i++) {
+                if (!checks.get(i).join()) alive.add(items.get(i));
+            }
+        }
+
+        int removed = items.size() - alive.size();
+        if (removed > 0) {
+            log.info("고캠핑 사진 주소 확인 [contentId={}]: {}장 중 {}장 없음", contentId, items.size(), removed);
+        }
+        return alive;
+    }
+
+    /** 주소가 확실히 없는 사진인지. 판단할 수 없으면 false */
+    private boolean isMissing(String url) {
+        if (url == null || url.isBlank()) return true;
+
+        try {
+            int status = restClient.head()
+                .uri(URI.create(url))
+                .exchange((request, response) -> response.getStatusCode().value());
+            return status == 404 || status == 410;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** 응답 헤더의 resultCode. 본문을 읽을 수 없으면 null */
