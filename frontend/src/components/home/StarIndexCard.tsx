@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { getStarIndex, type StarIndexResponse } from "@/api/starIndex";
-import styles from "@/app/page.module.scss";
+import styles from "@/app/home/page.module.scss";
 import { useLocationStore } from "@/stores/use-location-store";
 
 import type { CSSProperties } from "react";

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { getHourlyWeather, type WeatherItem } from "@/api/weather";
-import styles from "@/app/page.module.scss";
+import styles from "@/app/home/page.module.scss";
 import { useLocation } from "@/hooks/use-location";
 import { useLocationStore } from "@/stores/use-location-store";
 

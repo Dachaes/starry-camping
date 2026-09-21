@@ -34,7 +34,7 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="main navigation">
-        <Link href="/" className={styles.logoLink} aria-label="home">
+        <Link href="/home" className={styles.logoLink} aria-label="home">
           <Image
             src="/logo.png"
             alt=""
