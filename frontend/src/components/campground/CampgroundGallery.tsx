@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 
 import styles from "./CampgroundGallery.module.scss";
 
-const PLACEHOLDER = "/images/campsite-placeholder.svg";
 /** 카드 안에 미리 보여줄 장수. 나머지는 마지막 칸에 +N 으로 */
 const PREVIEW_COUNT = 3;
 
@@ -16,7 +15,6 @@ type CampgroundGalleryProps = {
 };
 
 export default function CampgroundGallery({ images, name }: CampgroundGalleryProps) {
-  const photos = (images ?? []).filter((url) => /^https?:\/\//.test(url));
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
 
@@ -24,11 +22,19 @@ export default function CampgroundGallery({ images, name }: CampgroundGalleryPro
     setFailed((prev) => (prev.has(url) ? prev : new Set(prev).add(url)));
   }, []);
 
-  // 고캠핑에 사진이 없는 캠핑장이 15% 정도라 그때는 칸 자체를 숨긴다
+  // 고캠핑 목록에는 이미 지워진 사진 주소가 섞여 올 때가 있다.
+  // 안 열리는 사진은 대체 이미지로 자리를 채우지 않고 목록에서 빼서 다음 사진을 당겨온다
+  const photos = [...new Set(images ?? [])].filter(
+    (url) => /^https?:\/\//.test(url) && !failed.has(url),
+  );
+
+  // 사진이 없거나 전부 안 열리면 칸 자체를 숨긴다
   if (photos.length === 0) return null;
 
   const preview = photos.slice(0, PREVIEW_COUNT);
   const rest = photos.length - preview.length;
+  // 보고 있던 사진이 안 열려서 빠지면 목록이 줄어드니 범위 안으로 맞춘다
+  const viewingIndex = openIndex === null ? null : Math.min(openIndex, photos.length - 1);
 
   return (
     <div className={styles.gallery}>
@@ -48,13 +54,7 @@ export default function CampgroundGallery({ images, name }: CampgroundGalleryPro
                   isLast ? `사진 ${rest}장 더 보기` : `${name} 사진 ${index + 1} 크게 보기`
                 }
               >
-                <Image
-                  src={failed.has(url) ? PLACEHOLDER : url}
-                  alt=""
-                  fill
-                  sizes="160px"
-                  onError={() => markFailed(url)}
-                />
+                <Image src={url} alt="" fill sizes="160px" onError={() => markFailed(url)} />
                 {isLast ? <span className={styles.more}>+{rest}</span> : null}
               </button>
             </li>
@@ -62,12 +62,11 @@ export default function CampgroundGallery({ images, name }: CampgroundGalleryPro
         })}
       </ul>
 
-      {openIndex !== null ? (
+      {viewingIndex !== null ? (
         <Lightbox
           photos={photos}
-          index={openIndex}
+          index={viewingIndex}
           name={name}
-          failed={failed}
           onFail={markFailed}
           onChange={setOpenIndex}
           onClose={() => setOpenIndex(null)}
@@ -81,13 +80,12 @@ type LightboxProps = {
   photos: string[];
   index: number;
   name: string;
-  failed: Set<string>;
   onFail: (url: string) => void;
   onChange: (index: number) => void;
   onClose: () => void;
 };
 
-function Lightbox({ photos, index, name, failed, onFail, onChange, onClose }: LightboxProps) {
+function Lightbox({ photos, index, name, onFail, onChange, onClose }: LightboxProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const total = photos.length;
   const url = photos[index];
@@ -132,7 +130,7 @@ function Lightbox({ photos, index, name, failed, onFail, onChange, onClose }: Li
         <div className={styles.frame}>
           <Image
             key={url}
-            src={failed.has(url) ? PLACEHOLDER : url}
+            src={url}
             alt={`${name} 사진 ${index + 1}`}
             fill
             sizes="(max-width: 900px) 100vw, 900px"
