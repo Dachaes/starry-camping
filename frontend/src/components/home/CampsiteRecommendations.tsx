@@ -102,7 +102,8 @@ export default function CampsiteRecommendations() {
         ) : (
           <ul className={campsiteStyles.list}>
             {recommendations.map(({ campsite, distance }) => {
-              const imageUrl = campsite.thumbnailUrl?.trim() || DEFAULT_IMAGE;
+              const imageUrl =
+                campsite.mainImageUrl?.trim() || campsite.thumbnailUrl?.trim() || DEFAULT_IMAGE;
               const labels = [
                 ...new Set([
                   ...getLabels(campsite.indutyList),
