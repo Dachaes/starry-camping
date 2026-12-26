@@ -127,14 +127,20 @@ export const weatherIcon = (code: number | null | undefined, night = true) =>
   code == null ? "✧" : code >= 10 ? "☂" : code === 1 ? (night ? "☾" : "☀") : "☁";
 
 export function forecastWindow(hours: HourlyWeather[], now: number, expanded: boolean) {
-  const today = kstDate(now);
-  const morning = Date.parse(`${today}T06:00:00+09:00`);
-  const start = now < morning ? now : Math.max(now, Date.parse(`${today}T18:00:00+09:00`));
-  const end = now < morning ? morning : Date.parse(`${today}T00:00:00+09:00`) + 30 * 3600000;
-  return hours
-    .filter((hour) => {
-      const time = forecastTime(hour.dateTime);
-      return time >= (expanded ? now : start) && (expanded || time < end);
-    })
+  const upcoming = hours
+    .filter((hour) => forecastTime(hour.dateTime) >= now)
     .sort((a, b) => forecastTime(a.dateTime) - forecastTime(b.dateTime));
+  if (expanded) return upcoming;
+
+  const midnight = Date.parse(`${kstDate(now)}T00:00:00+09:00`);
+  const at = (hour: number) => midnight + hour * 3600000;
+  const between = (start: number, end: number) =>
+    upcoming.filter((hour) => {
+      const time = forecastTime(hour.dateTime);
+      return time >= start && time < end;
+    });
+
+  // 새벽에는 06시 전까지 남은 예보를, 남은 예보가 없으면(05시대) 오늘 저녁 예보를 보여준다.
+  const dawn = between(now, at(6));
+  return dawn.length ? dawn : between(at(18), at(30));
 }

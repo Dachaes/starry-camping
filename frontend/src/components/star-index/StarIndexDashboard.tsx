@@ -145,7 +145,7 @@ const isFavorites = (value: unknown): value is number[] =>
 export default function StarIndexDashboard() {
   const [location, setLocation] = useState<Location>(DEFAULT_LOCATION);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [region, setRegion] = useState("");
   const [rankingPage, setRankingPage] = useState(0);
   const [now, setNow] = useState(() => Date.now());
