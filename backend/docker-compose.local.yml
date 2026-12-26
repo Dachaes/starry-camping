@@ -1,0 +1,62 @@
+# 로컬 개발용
+#   DB/Redis만 (서버는 IDE에서 실행): docker compose -f backend/docker-compose.local.yml up -d --wait
+#   서버까지 (코드 수정 후에도 동일):  docker compose -f backend/docker-compose.local.yml --profile app up -d --build
+#   서버 로그:                       docker compose -f backend/docker-compose.local.yml logs -f app
+#   서버만 끄기:                     docker compose -f backend/docker-compose.local.yml stop app
+#   데이터 초기화:                   docker compose -f backend/docker-compose.local.yml --profile app down -v  (다음 실행 때 기본 데이터 재적재)
+name: starry-camping-local
+
+services:
+  app:
+    build: .
+    profiles: ["app"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      # 이미지는 prod 프로필(validate)로 뜨므로, 로컬에서는 IDE 실행과 같게 맞춘다.
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      # application.yml 기본값과 동일
+      POSTGRES_DB: starry_camping
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "1234"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # 볼륨이 비어 있는 첫 실행 때만 번호 순서대로 적재된다.
+      - ./db/init/01-base-data.sql:/docker-entrypoint-initdb.d/01-base-data.sql:ro
+      - ./1234.sql:/docker-entrypoint-initdb.d/02-camping.sql:ro
+    healthcheck:
+      # 초기 적재 중인 임시 서버는 TCP를 받지 않으므로 -h localhost로 적재 완료를 구분한다.
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres", "-d", "starry_camping"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres_data:
+  redis_data:
