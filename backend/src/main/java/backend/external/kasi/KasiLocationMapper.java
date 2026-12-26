@@ -1,5 +1,8 @@
 package backend.external.kasi;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * 위경도 → KASI 출몰시각 API location 파라미터(한글 지역명) 변환.
  * 전국 시군구 중심 좌표 기준으로 유클리드 거리 최솟값 선택.
@@ -183,6 +186,26 @@ public final class KasiLocationMapper {
         new Entry(33.4996, 126.5312, "제주"),
         new Entry(33.2541, 126.5600, "서귀포"),
     };
+
+    /** 다른 지역보다 다음 해 출몰시각이 먼저 공개되는 도시 (2026-12-27에 2027년 데이터로 확인). */
+    private static final Set<String> FALLBACK_NAMES = Set.of(
+        "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "수원", "평택",
+        "춘천", "원주", "강릉", "동해", "태백", "속초", "영월", "제주"
+    );
+
+    /** 해당 지역에 데이터가 없을 때 대신 쓸 가장 가까운 도시 */
+    public static String fallback(double lat, double lng) {
+        String best = "서울";
+        double minDist = Double.MAX_VALUE;
+        Set<String> seen = new HashSet<>();
+        for (Entry e : LOCATIONS) {
+            // 광주는 광역시와 경기도 광주시가 같은 이름이라 먼저 나오는 광역시만 쓴다.
+            if (!FALLBACK_NAMES.contains(e.name()) || !seen.add(e.name())) continue;
+            double d = (e.lat() - lat) * (e.lat() - lat) + (e.lng() - lng) * (e.lng() - lng);
+            if (d < minDist) { minDist = d; best = e.name(); }
+        }
+        return best;
+    }
 
     /** 유클리드 거리 기반 가장 가까운 지역명 반환 */
     public static String nearest(double lat, double lng) {

@@ -27,6 +27,7 @@ public class KasiMoonAgeClient {
     private final RestClient restClient;
     private final KasiProperties properties;
 
+    /** 아직 공개되지 않은 달은 날짜만 오고 lunAge가 없다. 그런 날짜는 결과에서 빠진다. */
     public Map<LocalDate, Double> fetchMonthMoonAges(int year, int month) {
         URI uri = UriComponentsBuilder.fromUriString(properties.moonAgeUrl())
             .queryParam("serviceKey", properties.serviceKey())
@@ -61,10 +62,6 @@ public class KasiMoonAgeClient {
                     Double.parseDouble(age)
                 );
             } catch (Exception ignored) {}
-        }
-
-        if (result.isEmpty()) {
-            throw new RuntimeException(year + "-" + month + " 월령 데이터가 없습니다.");
         }
 
         log.debug("KASI 월령 조회 완료 [{}-{}]: {}일치", year, month, result.size());

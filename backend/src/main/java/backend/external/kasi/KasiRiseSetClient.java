@@ -13,6 +13,7 @@ import org.w3c.dom.NodeList;
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 /**
  * 한국천문연구원 출몰시각 API (RiseSetInfoService/getAreaRiseSetInfo).
@@ -28,7 +29,8 @@ public class KasiRiseSetClient {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
-    public RiseSetItem fetchRiseSet(LocalDate date, String location) {
+    /** 정상 응답이지만 해당 날짜·지역 데이터가 없으면 empty. 통신·인증 오류는 예외. */
+    public Optional<RiseSetItem> fetchRiseSet(LocalDate date, String location) {
         URI uri = UriComponentsBuilder.fromUriString(properties.riseSetUrl())
             .queryParam("serviceKey", properties.serviceKey())
             .queryParam("locdate",    date.format(DATE_FMT))
@@ -43,9 +45,7 @@ public class KasiRiseSetClient {
         KasiXmlHelper.checkErrors(doc);
 
         NodeList items = doc.getElementsByTagName("item");
-        if (items.getLength() == 0) {
-            throw new RuntimeException("출몰시각 데이터 없음 [date=" + date + ", location=" + location + "]");
-        }
+        if (items.getLength() == 0) return Optional.empty();
 
         Element item = (Element) items.item(0);
 
@@ -54,7 +54,7 @@ public class KasiRiseSetClient {
         if (loc == null) loc = KasiXmlHelper.text(item, "locatiaon");
         if (loc == null) loc = location;
 
-        return new RiseSetItem(
+        return Optional.of(new RiseSetItem(
             date.toString(),
             loc,
             KasiXmlHelper.normalizeTime(KasiXmlHelper.text(item, "sunrise")),
@@ -64,6 +64,6 @@ public class KasiRiseSetClient {
             KasiXmlHelper.normalizeTime(KasiXmlHelper.text(item, "moonset")),
             KasiXmlHelper.normalizeTime(KasiXmlHelper.text(item, "astm")),
             KasiXmlHelper.normalizeTime(KasiXmlHelper.text(item, "aste"))
-        );
+        ));
     }
 }
